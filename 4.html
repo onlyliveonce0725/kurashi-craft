@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cutting Master - DIYカット割り出しツール</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-color: #0f172a;
+    --surface-color: #1e293b;
+    --surface-hover: #334155;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --wood-color: #d97706;
+    --wood-bg: #fef3c7;
+    --wood-border: #b45309;
+    --kerf-color: #ef4444;
+    --error-bg: #7f1d1d;
+    --error-text: #fca5a5;
+    --radius: 12px;
+    --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+/* Base & Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Header */
+.app-header {
+    background-color: var(--surface-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 24px 20px;
+    margin-bottom: 32px;
+    text-align: center;
+    box-shadow: var(--shadow);
+}
+
+.header-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.app-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-main);
+}
+
+.app-header p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+/* Typography */
+h1, h2, h3 {
+    margin-bottom: 0.5em;
+    font-weight: 700;
+}
+
+h1 {
+    font-size: 2.5rem;
+    line-height: 1.2;
+    margin-bottom: 24px;
+}
+
+h1 .highlight {
+    background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+
+/* Layout Components */
+.site-header {
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+.logo-icon {
+    font-size: 1.5rem;
+}
+
+.nav-links {
+    display: flex;
+    gap: 24px;
+}
+
+.nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: color 0.2s;
+}
+
+.nav-links a:hover, .nav-links a.active {
+    color: var(--text-main);
+}
+
+/* Page Frame */
+.page-wrapper {
+    flex: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 280px; /* Left: Content, Right: Ad Sidebar */
+    gap: 32px;
+    padding: 32px 24px;
+}
+
+/* When viewed on very small screens, drop sidebar to bottom */
+@media (max-width: 900px) {
+    .page-wrapper {
+        grid-template-columns: 1fr;
+    }
+}
+
+.main-content-area {
+    min-width: 0; /* Prevents flex/grid blowouts */
+}
+
+.page-view {
+    display: none;
+    animation: fadeIn 0.4s ease;
+}
+
+.page-view.active {
+    display: block;
+}
+
+/* Landing Page (Home) Specifics */
+.hero-section {
+    text-align: center;
+    padding: 60px 20px;
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0) 100%);
+    border-radius: 16px;
+    margin-bottom: 40px;
+    border: 1px solid var(--border-color);
+}
+
+.hero-subtitle {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    max-width: 600px;
+    margin: 0 auto 32px;
+}
+
+.pulse-btn {
+    font-size: 1.1rem;
+    padding: 16px 32px;
+    border-radius: 30px;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.pulse-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+}
+
+.features-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+}
+
+.feature-card {
+    background-color: var(--bg-panel);
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.feature-icon {
+    font-size: 2.5rem;
+    margin-bottom: 16px;
+}
+
+.feature-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+}
+
+.feature-card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+/* App Header */
+.app-header-lite {
+    margin-bottom: 24px;
+}
+
+.app-header-lite h2 {
+    font-size: 1.5rem;
+    color: var(--text-main);
+}
+.app-header-lite p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+/* Ad Sidebar */
+.ad-sidebar {
+    height: 100%;
+}
+
+.ad-sticky-container {
+    position: sticky;
+    top: 88px; /* Below header */
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.ad-placeholder {
+    background-color: var(--bg-panel);
+    border: 1px dashed var(--border-color);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    position: relative;
+    overflow: hidden;
+}
+
+.ad-badge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-color: rgba(255,255,255,0.1);
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    border-bottom-right-radius: 4px;
+}
+
+.ad-content {
+    text-align: center;
+    padding: 20px;
+    font-weight: 600;
+}
+
+.square-ad {
+    width: 250px;
+    height: 250px;
+    margin: 0 auto;
+}
+
+.vertical-ad {
+    width: 250px;
+    height: 400px;
+    margin: 0 auto;
+}
+
+/* Footer */
+.site-footer {
+    margin-top: auto;
+    padding: 24px;
+    text-align: center;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* Main Container (Existing tool override) */
+.container {
+    width: 100%;
+    margin: 0;
+}
+
+/* Container */
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Panels */
+.panel {
+    background-color: var(--surface-color);
+    border-radius: var(--radius);
+    padding: 24px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow);
+}
+
+.panel h2 {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.icon {
+    font-size: 1.4rem;
+}
+
+/* Forms */
+.form-group-section {
+    margin-bottom: 28px;
+}
+
+.form-group-section h3 {
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    font-weight: 600;
+}
+
+.input-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.input-group label {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.unit {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: normal;
+}
+
+.input-group input {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.2s;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+}
+
+/* Dynamic Pieces List */
+.pieces-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.pieces-header h3 {
+    margin-bottom: 0;
+}
+
+.pieces-list-labels {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 1.2fr 1fr 40px;
+    gap: 12px;
+    padding: 0 4px 8px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+#pieces-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.piece-row {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 1.2fr 1fr 40px;
+    gap: 12px;
+    align-items: center;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.piece-row input {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 1rem;
+    width: 100%;
+    transition: all 0.2s;
+}
+
+.piece-row input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.del-piece-btn {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 8px;
+    height: 42px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.del-piece-btn:hover {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+}
+
+.tertiary-btn {
+    background-color: rgba(59, 130, 246, 0.1);
+    color: var(--primary);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tertiary-btn:hover {
+    background-color: rgba(59, 130, 246, 0.2);
+}
+
+
+/* Buttons */
+.form-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.primary-btn {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 2;
+    transition: background-color 0.2s;
+}
+
+.primary-btn:hover {
+    background-color: var(--primary-hover);
+}
+
+.secondary-btn {
+    background-color: transparent;
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 14px 24px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    flex: 1;
+    transition: all 0.2s;
+}
+
+.secondary-btn:hover {
+    background-color: var(--surface-hover);
+}
+
+/* Error */
+.error-container {
+    background-color: var(--error-bg);
+    border: 1px solid var(--error-text);
+    color: var(--error-text);
+    padding: 16px;
+    border-radius: var(--radius);
+    text-align: center;
+    font-weight: 500;
+}
+
+/* Results */
+.results-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cut List */
+.cut-list-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+.cut-item {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 4px solid var(--primary);
+}
+
+.cut-item-name {
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.cut-item-dim {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+/* Layout Diagram 2D Panel */
+.layout-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.board-container {
+    background-color: var(--bg-color);
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.board-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.board-2d-canvas {
+    position: relative;
+    background: repeating-linear-gradient(
+        45deg,
+        #1e293b,
+        #1e293b 10px,
+        #334155 10px,
+        #334155 20px
+    );
+    border: 2px solid #222;
+    border-radius: 4px;
+    width: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.board-2d-piece {
+    position: absolute;
+    background-color: var(--wood-bg);
+    border-right: 1px solid var(--wood-border);
+    border-bottom: 2px solid rgba(0,0,0,0.1);
+    border-top: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    color: var(--wood-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    overflow: hidden;
+    text-align: center;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 10px, rgba(217,119,6,0.05) 10px, rgba(217,119,6,0.05) 20px);
+    transition: transform 0.2s, z-index 0.2s;
+}
+
+.board-2d-piece:hover {
+    transform: scale(1.02);
+    z-index: 10;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+}
+
+.board-2d-piece span.name {
+    font-size: 0.9rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-width: 90%;
+    overflow: hidden;
+}
+
+.board-2d-piece span.dim {
+    font-size: 0.70rem;
+    font-weight: 500;
+}
+
+.board-2d-piece.very-small span {
+    display: none;
+}
+
+/* Stats */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+}
+
+.stat-card {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Header -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo">
+                <span class="logo-icon">📐</span>
+                <span class="logo-text">Cutting Master</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#" id="nav-home" class="active">ホーム</a>
+                <a href="#" id="nav-tool">ツールを使う</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Wrapper with Ad Sidebar (Right) -->
+    <div class="page-wrapper">
+        <div class="main-content-area">
+
+            <!-- PAGE: HOME (Landing Page) -->
+            <div id="page-home" class="page-view active">
+                <section class="hero-section">
+                    <h1>木材のムダを極限まで減らす。<br><span class="highlight">最強の2D板取りOptimizer</span></h1>
+                    <p class="hero-subtitle">
+                        直感的な操作で、ベニヤ板や合板から必要なパーツを最も効率よく切り出すパズルを瞬時に計算。DIYからプロの現場まで、材料費と時間を大幅に節約します。
+                    </p>
+                    <div class="hero-actions">
+                        <button class="primary-btn pulse-btn" id="btn-start-tool">今すぐ無料で計算する</button>
+                    </div>
+                </section>
+                
+                <section class="features-section">
+                    <div class="feature-card">
+                        <div class="feature-icon">🧩</div>
+                        <h3>2Dパッキング技術</h3>
+                        <p>高度なGuillotineアルゴリズムを採用し、四方も自動回転させながらパズルのように完璧に敷き詰めます。</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">✂️</div>
+                        <h3>ノコ目も正確に計算</h3>
+                        <p>丸ノコの刃の厚み（切り代）を考慮したミリ単位での配置を実現し、切り出し時の誤差をゼロに。</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⏱️</div>
+                        <h3>ブラウザで完結</h3>
+                        <p>会員登録や面倒なインストールは一切不要。PCでもスマホでも、ブラウザを開くだけですぐに使えます。</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- PAGE: TOOL (Calculator) -->
+            <div id="page-tool" class="page-view hidden">
+                <div class="app-header-lite">
+                    <h2>🛠️ 2D 板取り図作成ツール</h2>
+                    <p>1枚板のサイズと、切り出したい部品リストを入力してください。</p>
+                </div>
+
+                <!-- Input Section -->
+                <section class="panel input-panel">
+                    <form id="calculator-form">
+                        <!-- Group 1: Material -->
+                        <div class="form-group-section">
+                            <h3>① 材料情報 (1枚板のサイズ)</h3>
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label for="mat-length">板の長さ <span class="unit">mm</span></label>
+                                    <input type="number" id="mat-length" value="1820" required min="100">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mat-width">板の幅 <span class="unit">mm</span></label>
+                                    <input type="number" id="mat-width" value="910" required min="100">
+                                </div>
+                                <div class="input-group">
+                                    <label for="cut-kerf">ノコ目 (切り代) <span class="unit">mm</span></label>
+                                    <input type="number" id="cut-kerf" value="3" required min="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Group 2: Pieces -->
+                        <div class="form-group-section">
+                            <div class="pieces-header">
+                                <h3>② 切り出したい木材</h3>
+                                <button type="button" id="add-piece-btn" class="tertiary-btn">+ 部品を追加</button>
+                            </div>
+                            
+                            <div class="pieces-list-labels">
+                                <span>名称 (任意)</span>
+                                <span>長さ <span class="unit">mm</span></span>
+                                <span>幅 <span class="unit">mm</span></span>
+                                <span>数量 <span class="unit">枚</span></span>
+                                <span></span> <!-- Empty for delete button -->
+                            </div>
+                            
+                            <div id="pieces-container">
+                                <!-- Default Row 1 -->
+                                <div class="piece-row">
+                                    <input type="text" class="piece-name" placeholder="例: 天板" value="天板">
+                                    <input type="number" class="piece-length" value="1200" required min="1">
+                                    <input type="number" class="piece-width" value="600" required min="1">
+                                    <input type="number" class="piece-qty" value="1" required min="1">
+                                    <button type="button" class="del-piece-btn" title="削除">×</button>
+                                </div>
+                                <!-- Default Row 2 -->
+                                <div class="piece-row">
+                                    <input type="text" class="piece-name" placeholder="例: 棚板" value="棚板">
+                                    <input type="number" class="piece-length" value="600" required min="1">
+                                    <input type="number" class="piece-width" value="300" required min="1">
+                                    <input type="number" class="piece-qty" value="4" required min="1">
+                                    <button type="button" class="del-piece-btn" title="削除">×</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn">板取り図を計算する</button>
+                            <button type="button" id="reset-btn" class="secondary-btn">リセット</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Error Section -->
+                <div id="error-container" class="error-container hidden">
+                    <p id="error-message"></p>
+                </div>
+
+                <!-- Output Section Container -->
+                <div id="results-container" class="results-container hidden">
+                    
+                    <!-- Cut List Config Confirm -->
+                    <section class="panel result-panel">
+                        <h2><span class="icon">📋</span> 計算対象パーツ</h2>
+                        <div id="cut-list" class="cut-list-grid">
+                            <!-- JS injects here -->
+                        </div>
+                    </section>
+
+                    <!-- Board Layout Diagram -->
+                    <section class="panel result-panel">
+                        <h2><span class="icon">📏</span> 効率的な板取り図</h2>
+                        <div id="layout-diagram" class="layout-wrapper">
+                            <!-- JS injects here -->
+                        </div>
+                        <p class="diagram-help">※部品は自動で90度回転して配置される場合があります。</p>
+                    </section>
+
+                    <!-- Loss Stats -->
+                    <section class="panel result-panel stats-panel">
+                        <h2><span class="icon">📊</span> ロス量・統計情報</h2>
+                        <div class="stats-grid" id="stats-grid">
+                            <!-- JS injects here -->
+                        </div>
+                    </section>
+                </div>
+            </div> <!-- End page-tool -->
+
+        </div> <!-- End main content area -->
+
+        <!-- AD SIDEBAR (Right) -->
+        <aside class="ad-sidebar">
+            <div class="ad-sticky-container">
+                <div class="ad-placeholder square-ad">
+                    <span class="ad-badge">スポンサーリンク</span>
+                    <div class="ad-content">
+                        <!-- Affiliate code goes here -->
+                        <p>おすすめの電動工具・<br>丸ノコ特集</p>
+                    </div>
+                </div>
+                
+                <div class="ad-placeholder vertical-ad">
+                    <span class="ad-badge">スポンサーリンク</span>
+                    <div class="ad-content">
+                        <!-- Affiliate code goes here -->
+                        <p>DIY<br>木材<br>通販</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div> <!-- End page-wrapper -->
+
+    <!-- Site Footer -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <p>&copy; 2026 Cutting Master. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('calculator-form');
+    const resetBtn = document.getElementById('reset-btn');
+    const resultsContainer = document.getElementById('results-container');
+    const errorContainer = document.getElementById('error-container');
+    const errorMessage = document.getElementById('error-message');
+    
+    // Page Navigation Logic
+    const navHome = document.getElementById('nav-home');
+    const navTool = document.getElementById('nav-tool');
+    const pageHome = document.getElementById('page-home');
+    const pageTool = document.getElementById('page-tool');
+    const btnStartTool = document.getElementById('btn-start-tool');
+
+    function switchPage(pageStr) {
+        if (pageStr === 'home') {
+            pageHome.classList.add('active');
+            pageHome.classList.remove('hidden');
+            pageTool.classList.remove('active');
+            pageTool.classList.add('hidden');
+            navHome.classList.add('active');
+            navTool.classList.remove('active');
+        } else {
+            pageTool.classList.add('active');
+            pageTool.classList.remove('hidden');
+            pageHome.classList.remove('active');
+            pageHome.classList.add('hidden');
+            navTool.classList.add('active');
+            navHome.classList.remove('active');
+        }
+        window.scrollTo(0,0);
+    }
+
+    navHome.addEventListener('click', (e) => { e.preventDefault(); switchPage('home'); });
+    navTool.addEventListener('click', (e) => { e.preventDefault(); switchPage('tool'); });
+    btnStartTool.addEventListener('click', () => switchPage('tool'));
+
+    // Dynamic Pieces Logic
+    const piecesContainer = document.getElementById('pieces-container');
+    const addPieceBtn = document.getElementById('add-piece-btn');
+
+    addPieceBtn.addEventListener('click', () => {
+        const row = document.createElement('div');
+        row.className = 'piece-row';
+        row.innerHTML = `
+            <input type="text" class="piece-name" placeholder="例: 棚板">
+            <input type="number" class="piece-length" placeholder="長さ" required min="1">
+            <input type="number" class="piece-width" placeholder="幅" required min="1">
+            <input type="number" class="piece-qty" value="1" required min="1">
+            <button type="button" class="del-piece-btn" title="削除">×</button>
+        `;
+        piecesContainer.appendChild(row);
+        row.querySelector('.piece-length').focus();
+    });
+
+    piecesContainer.addEventListener('click', (e) => {
+        if (e.target.classList.contains('del-piece-btn')) {
+            const rows = piecesContainer.querySelectorAll('.piece-row');
+            if (rows.length > 1) {
+                e.target.closest('.piece-row').remove();
+            } else {
+                alert('最低1つの部品は必要です。');
+            }
+        }
+    });
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        errorContainer.classList.add('hidden');
+        resultsContainer.classList.add('hidden');
+        
+        try {
+            calculateAndRender();
+        } catch (err) {
+            errorMessage.textContent = err.message;
+            errorContainer.classList.remove('hidden');
+            window.scrollTo({ top: errorContainer.offsetTop - 20, behavior: 'smooth' });
+        }
+    });
+
+    resetBtn.addEventListener('click', () => {
+        form.reset();
+        resultsContainer.classList.add('hidden');
+        errorContainer.classList.add('hidden');
+        
+        // Reset dynamic rows
+        piecesContainer.innerHTML = '';
+        const defaultRow1 = document.createElement('div');
+        defaultRow1.className = 'piece-row';
+        defaultRow1.innerHTML = `
+            <input type="text" class="piece-name" placeholder="例: 天板" value="天板">
+            <input type="number" class="piece-length" value="1200" required min="1">
+            <input type="number" class="piece-width" value="600" required min="1">
+            <input type="number" class="piece-qty" value="1" required min="1">
+            <button type="button" class="del-piece-btn" title="削除">×</button>
+        `;
+        const defaultRow2 = document.createElement('div');
+        defaultRow2.className = 'piece-row';
+        defaultRow2.innerHTML = `
+            <input type="text" class="piece-name" placeholder="例: 棚板" value="棚板">
+            <input type="number" class="piece-length" value="600" required min="1">
+            <input type="number" class="piece-width" value="300" required min="1">
+            <input type="number" class="piece-qty" value="4" required min="1">
+            <button type="button" class="del-piece-btn" title="削除">×</button>
+        `;
+        piecesContainer.appendChild(defaultRow1);
+        piecesContainer.appendChild(defaultRow2);
+    });
+
+    function calculateAndRender() {
+        // Materials Info
+        const matL = parseFloat(document.getElementById('mat-length').value);
+        const matW = parseFloat(document.getElementById('mat-width').value);
+        const kerf = parseFloat(document.getElementById('cut-kerf').value);
+        
+        // Pieces Gathering
+        const pieceRows = document.querySelectorAll('.piece-row');
+        const piecesGrouped = [];
+        let cutItems = [];
+
+        pieceRows.forEach((row, index) => {
+            const nameInput = row.querySelector('.piece-name').value.trim();
+            const lengthInput = parseFloat(row.querySelector('.piece-length').value);
+            const widthInput = parseFloat(row.querySelector('.piece-width').value);
+            const qtyInput = parseInt(row.querySelector('.piece-qty').value, 10);
+
+            if (isNaN(lengthInput) || lengthInput <= 0 || isNaN(widthInput) || widthInput <= 0 || isNaN(qtyInput) || qtyInput <= 0) {
+                return;
+            }
+
+            // Validating if a single piece exceeds material constraints even after rotation
+            const minMatEdge = Math.min(matL, matW);
+            const maxMatEdge = Math.max(matL, matW);
+            const minPieceEdge = Math.min(lengthInput, widthInput);
+            const maxPieceEdge = Math.max(lengthInput, widthInput);
+            
+            if (minPieceEdge > minMatEdge || maxPieceEdge > maxMatEdge) {
+                throw new Error(`部品「${nameInput || `部品 ${index + 1}`}」サイズ(${lengthInput}x${widthInput}) が1枚板のサイズ(${matL}x${matW})を超えているため配置できません。`);
+            }
+
+            const finalName = nameInput || `部品 ${index + 1}`;
+            piecesGrouped.push({ name: finalName, length: lengthInput, width: widthInput, qty: qtyInput });
+
+            for (let i = 0; i < qtyInput; i++) {
+                // To keep dimensions consistent in sorting, ensure length is the longest edge initially 
+                // However, they will be freely rotated during packing to fit.
+                cutItems.push({ name: finalName, l: lengthInput, w: widthInput, area: lengthInput * widthInput });
+            }
+        });
+
+        if (cutItems.length === 0) {
+            throw new Error("有効な寸法の部品が入力されていません。");
+        }
+
+        // Guillotine 2D Bin Packing Heuristic
+        // Sort pieces descending by Area to pack largest first
+        cutItems.sort((a, b) => b.area - a.area);
+
+        let bins = []; 
+        let currentPiecesPacked = 0;
+        let totalPiecesToPack = cutItems.length;
+        let failSafeCounter = 0;
+
+        // Try to pack all pieces. If we run out of space on current bins, add a new bin.
+        while (currentPiecesPacked < totalPiecesToPack && failSafeCounter < 1000) {
+            failSafeCounter++;
+            let packedInExistingBin = false;
+
+            for (let b = 0; b < bins.length; b++) {
+                let bin = bins[b];
+                
+                // Try packing all unpacked items in this bin first
+                for (let i = 0; i < cutItems.length; i++) {
+                    let item = cutItems[i];
+                    if (item.packed) continue;
+                    
+                    if (packGuillotine(bin, item, kerf)) {
+                        packedInExistingBin = true;
+                        currentPiecesPacked++;
+                        break; // Packed an item, start from beginning to re-evaluate best fits or just continue?
+                        // Restarting ensures we aggressively fill this space
+                    }
+                }
+                if (packedInExistingBin) break; 
+            }
+
+            // If we couldn't pack any piece into existing bins, we need a new bin
+            if (!packedInExistingBin) {
+                bins.push({
+                    number: bins.length + 1,
+                    w: matW,
+                    l: matL,
+                    freeSpaces: [{x: 0, y: 0, w: matW, l: matL}],
+                    usedSpaces: [],
+                    items: []
+                });
+            }
+        }
+        
+        if (currentPiecesPacked < totalPiecesToPack) {
+            throw new Error("システムエラー: 無限ループを検知したため、パックを中断しました。");
+        }
+
+        renderCutList(piecesGrouped);
+        renderDiagram(bins, matL, matW);
+        renderStats(bins, cutItems, matL, matW, kerf);
+        
+        resultsContainer.classList.remove('hidden');
+        setTimeout(() => {
+            resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 50);
+    }
+
+    // Attempt to pack an item into a bin using MINIMUM AREA FIT + GUILLOTINE SPLIT
+    function packGuillotine(bin, item, kerf) {
+        let bestSpaceIndex = -1;
+        let bestScore = Infinity;
+        let fitNode = null;
+
+        for (let i = 0; i < bin.freeSpaces.length; i++) {
+            let space = bin.freeSpaces[i];
+            
+            // Allow Rotation
+            let canFitNormal = (item.w <= space.w && item.l <= space.l);
+            let canFitRotated = (item.l <= space.w && item.w <= space.l);
+            
+            if (canFitNormal) {
+                let score = (space.w * space.l) - (item.w * item.l); // Min Area Fit Heuristic
+                if (score < bestScore) {
+                    bestScore = score;
+                    bestSpaceIndex = i;
+                    fitNode = {x: space.x, y: space.y, w: item.w, l: item.l, rotated: false};
+                }
+            }
+            if (canFitRotated) {
+                let score = (space.w * space.l) - (item.w * item.l);
+                if (score < bestScore) {
+                    bestScore = score;
+                    bestSpaceIndex = i;
+                    fitNode = {x: space.x, y: space.y, w: item.l, l: item.w, rotated: true};
+                }
+            }
+        }
+
+        if (bestSpaceIndex !== -1) {
+            let spaceToSplit = bin.freeSpaces[bestSpaceIndex];
+            
+            // Mark item packed
+            item.packed = true;
+            item.node = fitNode;
+            bin.items.push(item);
+
+            // SPLIT ALGORITHM (Maximize Area)
+            let rightMaxAreaW = spaceToSplit.w - fitNode.w;
+            let bottomMaxAreaL = spaceToSplit.l - fitNode.l;
+
+            // Option 1: Split Horizontally (Right node goes all the way down)
+            let rightOp1 = { x: fitNode.x + fitNode.w, y: spaceToSplit.y, w: rightMaxAreaW, l: spaceToSplit.l };
+            let bottomOp1 = { x: spaceToSplit.x, y: fitNode.y + fitNode.l, w: fitNode.w, l: bottomMaxAreaL };
+
+            // Option 2: Split Vertically (Bottom node goes all the way right)
+            let rightOp2 = { x: fitNode.x + fitNode.w, y: fitNode.y, w: rightMaxAreaW, l: fitNode.l };
+            let bottomOp2 = { x: spaceToSplit.x, y: fitNode.y + fitNode.l, w: spaceToSplit.w, l: bottomMaxAreaL };
+
+            let maxArea1 = Math.max(rightOp1.w * rightOp1.l, bottomOp1.w * bottomOp1.l);
+            let maxArea2 = Math.max(rightOp2.w * rightOp2.l, bottomOp2.w * bottomOp2.l);
+
+            let rightNode, bottomNode;
+            
+            if (maxArea1 >= maxArea2) {
+                rightNode = rightOp1;
+                bottomNode = bottomOp1;
+            } else {
+                rightNode = rightOp2;
+                bottomNode = bottomOp2;
+            }
+
+            // Kerf subtraction
+            // The node directly touching the item gets kerf cut from its start boundary
+            if (rightNode.w > kerf) {
+                 rightNode.x += kerf;
+                 rightNode.w -= kerf;
+            } else { rightNode.w = 0; }
+            
+            if (bottomNode.l > kerf) {
+                 bottomNode.y += kerf;
+                 bottomNode.l -= kerf;
+            } else { bottomNode.l = 0; }
+
+            // Replace space with new splits
+            bin.freeSpaces.splice(bestSpaceIndex, 1);
+            if (rightNode.w > 0 && rightNode.l > 0) bin.freeSpaces.push(rightNode);
+            if (bottomNode.w > 0 && bottomNode.l > 0) bin.freeSpaces.push(bottomNode);
+            
+            return true;
+        }
+        return false;
+    }
+
+
+    function renderCutList(pieces) {
+        const container = document.getElementById('cut-list');
+        container.innerHTML = '';
+        
+        let totalPieces = 0;
+        pieces.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'cut-item';
+            div.innerHTML = `
+                <span class="cut-item-name">${p.name}</span>
+                <span class="cut-item-dim">${p.length}x${p.width}mm : ${p.qty}枚</span>
+            `;
+            container.appendChild(div);
+            totalPieces += p.qty;
+        });
+
+        // Add header text count
+        container.parentElement.querySelector('h2').innerHTML = `<span class="icon">📋</span> 計算対象パーツ (<small>合計: ${totalPieces}枚</small>)`;
+    }
+
+    function renderDiagram(bins, matL, matW) {
+        const container = document.getElementById('layout-diagram');
+        container.innerHTML = '';
+        
+        bins.forEach((bin) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'board-container';
+            
+            const title = document.createElement('div');
+            title.className = 'board-title';
+            // Calc used area %
+            let usedArea = bin.items.reduce((acc, curr) => acc + (curr.w * curr.l), 0);
+            let utilizePct = ((usedArea / (matW * matL)) * 100).toFixed(1);
+            title.innerHTML = `<span>材料 ${bin.number} (${matL}x${matW}mm)</span><span>利用率: ${utilizePct}%</span>`;
+            
+            const visual = document.createElement('div');
+            visual.className = 'board-2d-canvas';
+            
+            // Set arbitrary aspect ratio size based on mat dimensions.
+            // Width will be 100% of container.
+            // Padding-top trick for aspect ratio: (height/width) * 100%
+            // Canvas orientation: To fit the screen nicely, the longest dimension should probably be horizontal.
+            // We'll treat matL as X axis and matW as Y axis.
+            let ratio = (matW / matL) * 100;
+            visual.style.paddingTop = `${ratio}%`;
+            
+            bin.items.forEach((item) => {
+                const node = item.node;
+                const pieceDiv = document.createElement('div');
+                pieceDiv.className = 'board-2d-piece';
+                
+                // Percentages for absolute positioning
+                pieceDiv.style.left = `${(node.y / matL) * 100}%`; 
+                pieceDiv.style.top = `${(node.x / matW) * 100}%`;
+                pieceDiv.style.width = `${(node.l / matL) * 100}%`;
+                pieceDiv.style.height = `${(node.w / matW) * 100}%`;
+                
+                let checkScale = Math.min((node.l / matL), (node.w / matW));
+                if (checkScale < 0.08) {
+                    pieceDiv.classList.add('very-small');
+                }
+
+                pieceDiv.title = `${item.name}: ${node.rotated ? item.w : item.l}x${node.rotated ? item.l : item.w}mm`;
+                pieceDiv.innerHTML = `
+                    <span class="name">${item.name}</span>
+                    <span class="dim">${node.rotated ? item.w : item.l}x${node.rotated ? item.l : item.w}</span>
+                `;
+                visual.appendChild(pieceDiv);
+            });
+            
+            wrapper.appendChild(title);
+            wrapper.appendChild(visual);
+            container.appendChild(wrapper);
+        });
+    }
+
+    function renderStats(bins, cutItems, matL, matW, kerf) {
+        const container = document.getElementById('stats-grid');
+        
+        const totalMatArea = bins.length * (matL * matW);
+        const totalUsedArea = cutItems.reduce((acc, curr) => acc + curr.area, 0);
+        
+        let lossRate = (((totalMatArea - totalUsedArea) / totalMatArea) * 100).toFixed(1);
+        
+        container.innerHTML = `
+            <div class="stat-card">
+                <div class="stat-value">${bins.length}<span style="font-size:1.2rem;font-weight:normal;">枚</span></div>
+                <div class="stat-label">必要な1枚板の数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">${(totalMatArea/1000000).toFixed(2)}<span style="font-size:1.2rem;font-weight:normal;">㎡</span></div>
+                <div class="stat-label">購入総面積</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">${lossRate}<span style="font-size:1.2rem;font-weight:normal;">%</span></div>
+                <div class="stat-label">面積ロス率 (余り+切り代)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">${cutItems.length}<span style="font-size:1.2rem;font-weight:normal;">個</span></div>
+                <div class="stat-label">切り出す総部品数</div>
+            </div>
+        `;
+    }
+});
+    </script>
+</body>
+</html>
+

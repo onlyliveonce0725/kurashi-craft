@@ -144,7 +144,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .kc-ticker { background: var(--ink); color: var(--on-dark); font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 8px 0; white-space: nowrap; overflow: hidden; }
 .kc-ticker__track { display: inline-block; padding-left: 100%; animation: kc-marquee 40s linear infinite; }
 
-.kc-header { background: var(--paper); border-bottom: var(--rule-w) solid var(--ink); position: relative; z-index: 10; }
+.kc-header { background: var(--paper); border-bottom: var(--rule-w) solid var(--ink); position: sticky; top: 0; z-index: 50; }
+/* ヘッダーはスクロールしても上に残る。ページ内リンクで飛んだ先が、ヘッダーの下に隠れないように */
+html { scroll-padding-top: 104px; }
 .kc-header__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding-top: 18px; padding-bottom: 18px; }
 .kc-logo { display: flex; align-items: center; gap: var(--space-3); color: var(--ink); text-decoration: none; }
 .kc-logo svg { width: 48px; height: 48px; flex: 0 0 auto; }
@@ -167,6 +169,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .kc-nav::-webkit-scrollbar { display: none; }
   /* 右端を薄くして、横にまだ続くことがわかるように */
   .kc-nav { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
+  html { scroll-padding-top: 132px; }
 }
 @media (max-width: 379px) {
   /* 幅の狭いスマホでは、ヘッダーのボタンを省く（同じボタンがページの最初にあるため） */

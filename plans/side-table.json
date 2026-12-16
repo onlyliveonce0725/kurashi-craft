@@ -1,0 +1,10 @@
+{
+  "id": "side-table",
+  "title": "サイドテーブル",
+  "status": "soon",
+  "category": "いす・テーブル",
+  "material": "合板",
+  "summary": "ソファやベッドの横に置く小さな机。",
+  "image": "assets/img/illust/m_table.svg",
+  "imageAlt": "サイドテーブルのイラスト"
+}

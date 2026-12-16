@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 580" width="640" height="580">
+  <!-- ground -->
+  <rect x="0" y="0" width="640" height="580" fill="#f3eddf"/>
+  <!-- dimension lines -->
+  <g stroke="#3d6a99" stroke-width="1.5" fill="none">
+    <line x1="60" y1="26" x2="600" y2="26"/>
+    <line x1="60" y1="20" x2="60" y2="32"/><line x1="600" y1="20" x2="600" y2="32"/>
+    <line x1="34" y1="52" x2="34" y2="452"/>
+    <line x1="28" y1="52" x2="40" y2="52"/><line x1="28" y1="452" x2="40" y2="452"/>
+  </g>
+  <rect x="302" y="18" width="56" height="16" fill="#f3eddf"/>
+  <text x="330" y="31" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="13" fill="#3d6a99">1820</text>
+  <rect x="26" y="232" width="16" height="40" fill="#f3eddf"/>
+  <text x="0" y="0" transform="translate(39 252) rotate(-90)" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="13" fill="#3d6a99">910</text>
+
+  <!-- the board -->
+  <rect x="60" y="52" width="540" height="400" fill="#b7d1ea" stroke="#2e1a12" stroke-width="1.5"/>
+  <!-- cut pieces -->
+  <g stroke="#8a5a2b" stroke-width="1.5" fill="#e2c69a">
+    <rect x="60.75" y="52.75" width="264" height="176"/>
+    <rect x="328.75" y="52.75" width="160" height="104"/>
+    <rect x="60.75" y="232.75" width="168" height="104"/>
+  </g>
+  <g stroke="#8a5a2b" stroke-opacity=".35" stroke-width="1">
+    <line x1="92" y1="53" x2="92" y2="228"/><line x1="128" y1="53" x2="128" y2="228"/><line x1="170" y1="53" x2="170" y2="228"/>
+    <line x1="214" y1="53" x2="214" y2="228"/><line x1="262" y1="53" x2="262" y2="228"/><line x1="300" y1="53" x2="300" y2="228"/>
+    <line x1="360" y1="53" x2="360" y2="156"/><line x1="404" y1="53" x2="404" y2="156"/><line x1="452" y1="53" x2="452" y2="156"/>
+    <line x1="96" y1="233" x2="96" y2="336"/><line x1="148" y1="233" x2="148" y2="336"/><line x1="196" y1="233" x2="196" y2="336"/>
+  </g>
+  <!-- kerf -->
+  <g stroke="#b3262e" stroke-width="2">
+    <line x1="327" y1="52" x2="327" y2="452"/>
+    <line x1="60" y1="231" x2="326" y2="231"/>
+    <line x1="328" y1="159" x2="600" y2="159"/>
+    <line x1="231" y1="232" x2="231" y2="338"/>
+  </g>
+  <text x="192" y="146" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="13" fill="#2e1a12">900 × 600</text>
+  <text x="408" y="78" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="13" fill="#2e1a12">540 × 360</text>
+  <text x="144" y="290" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="13" fill="#2e1a12">580 × 360</text>
+
+  <!-- carpenter's square leaning on the board -->
+  <g transform="rotate(-14 130 560)">
+    <rect x="112" y="300" width="22" height="262" fill="#2e1a12"/>
+    <rect x="112" y="540" width="150" height="22" fill="#2e1a12"/>
+    <g stroke="#f3eddf" stroke-width="1.5">
+      <line x1="112" y1="320" x2="122" y2="320"/><line x1="112" y1="340" x2="118" y2="340"/><line x1="112" y1="360" x2="122" y2="360"/>
+      <line x1="112" y1="380" x2="118" y2="380"/><line x1="112" y1="400" x2="122" y2="400"/><line x1="112" y1="420" x2="118" y2="420"/>
+      <line x1="112" y1="440" x2="122" y2="440"/><line x1="112" y1="460" x2="118" y2="460"/><line x1="112" y1="480" x2="122" y2="480"/>
+      <line x1="160" y1="562" x2="160" y2="552"/><line x1="180" y1="562" x2="180" y2="556"/><line x1="200" y1="562" x2="200" y2="552"/>
+      <line x1="220" y1="562" x2="220" y2="556"/><line x1="240" y1="562" x2="240" y2="552"/>
+    </g>
+  </g>
+
+  <!-- stool -->
+  <g>
+    <polygon points="380,418 392,418 366,566 358,566" fill="#2e1a12"/>
+    <polygon points="528,418 540,418 562,566 554,566" fill="#2e1a12"/>
+    <polygon points="456,420 464,420 462,560 458,560" fill="#5a3a26"/>
+    <line x1="372" y1="500" x2="550" y2="500" stroke="#2e1a12" stroke-width="4"/>
+    <rect x="352" y="400" width="216" height="22" rx="11" fill="#e2c69a" stroke="#8a5a2b" stroke-width="1.5"/>
+  </g>
+
+  <!-- plant -->
+  <g stroke="#2e1a12" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M460 338 C 452 300 430 280 404 268"/>
+    <path d="M460 338 C 464 290 476 260 500 244"/>
+    <path d="M460 338 C 458 290 452 240 446 200"/>
+    <path d="M460 338 C 476 316 500 306 526 304"/>
+  </g>
+  <g fill="#5e6630">
+    <ellipse cx="392" cy="262" rx="50" ry="24" transform="rotate(-28 392 262)"/>
+    <ellipse cx="512" cy="232" rx="54" ry="25" transform="rotate(32 512 232)"/>
+    <ellipse cx="444" cy="182" rx="26" ry="56" transform="rotate(-4 444 182)"/>
+  </g>
+  <ellipse cx="536" cy="300" rx="40" ry="17" transform="rotate(12 536 300)" fill="#8b9150"/>
+  <g stroke="#f3eddf" stroke-width="1.5" fill="none" stroke-linecap="round">
+    <path d="M352 284 L 432 240"/><path d="M470 200 L 556 264"/><path d="M445 130 L 443 236"/><path d="M500 292 L 572 308"/>
+  </g>
+  <!-- pot -->
+  <polygon points="418,400 502,400 512,344 408,344" fill="#6e1423"/>
+  <rect x="400" y="334" width="120" height="14" fill="#2e1a12"/>
+
+  <!-- selection frame with handles -->
+  <rect x="338" y="112" width="252" height="296" fill="none" stroke="#2e1a12" stroke-width="1.5"/>
+  <g fill="#fbf8f1" stroke="#2e1a12" stroke-width="1.5">
+    <rect x="333" y="107" width="10" height="10"/><rect x="585" y="107" width="10" height="10"/>
+    <rect x="333" y="403" width="10" height="10"/><rect x="585" y="403" width="10" height="10"/>
+    <rect x="459" y="107" width="10" height="10"/><rect x="459" y="403" width="10" height="10"/>
+  </g>
+  <rect x="338" y="88" width="118" height="18" fill="#2e1a12"/>
+  <text x="346" y="101" font-family="DM Mono, ui-monospace, monospace" font-size="11" letter-spacing="1.2" fill="#fbf8f1">PLANT · 01</text>
+
+  <!-- floor -->
+  <line x1="0" y1="566" x2="640" y2="566" stroke="#2e1a12" stroke-width="2"/>
+</svg>

@@ -1,0 +1,10 @@
+{
+  "id": "planter-stand",
+  "title": "プランタースタンド",
+  "status": "soon",
+  "category": "植物まわり",
+  "material": "2×4材",
+  "summary": "鉢をひとつ、目線の高さに。",
+  "image": "assets/img/illust/m_planter.svg",
+  "imageAlt": "プランタースタンドのイラスト"
+}

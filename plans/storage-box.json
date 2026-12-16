@@ -1,0 +1,10 @@
+{
+  "id": "storage-box",
+  "title": "収納ボックス",
+  "status": "soon",
+  "category": "収納・棚",
+  "material": "合板",
+  "summary": "持ち手つきの、重ねられる箱。",
+  "image": "assets/img/illust/m_box.svg",
+  "imageAlt": "収納ボックスのイラスト"
+}

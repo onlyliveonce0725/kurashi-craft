@@ -1,0 +1,10 @@
+{
+  "id": "stool",
+  "title": "スツール",
+  "status": "soon",
+  "category": "いす・テーブル",
+  "material": "1×4・2×4材",
+  "summary": "腰かけにも、花台にもなる小さな椅子。",
+  "image": "assets/img/illust/m_stool.svg",
+  "imageAlt": "スツールのイラスト"
+}

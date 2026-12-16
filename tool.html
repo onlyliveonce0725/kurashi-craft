@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>板取り図をつくる | 暮らしクラフト</title>
+<meta name="description" content="原板のサイズと切り出したい部材を入れるだけで、ノコ目まで考えた板取り図と必要な板の枚数がわかる無料ツール。サブロク・シハチなどの合板や、2×4・1×4材にも対応。">
+<link rel="canonical" href="https://kurashi-craft.com/tool.html">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="暮らしクラフト">
+<meta property="og:url" content="https://kurashi-craft.com/tool.html">
+<meta property="og:title" content="板取り図をつくる | 暮らしクラフト">
+<meta property="og:description" content="原板のサイズと部材を入れるだけで、板取り図と必要な枚数がわかる無料ツール。">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600;6..96,700&family=Shippori+Mincho+B1:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  /* ツールのページだけの並べ方 */
+  .tool-intro { padding: var(--space-12) 0 var(--space-8); }
+  .tool-intro .kc-lead { max-width: 640px; margin-top: var(--space-4); }
+  .tool-card { background: var(--paper-raised); border: var(--line-w) solid var(--ink); box-shadow: var(--shadow); padding: 28px 32px 32px; margin-bottom: var(--space-8); }
+  .tool-card__head { display: flex; align-items: baseline; gap: var(--space-4); margin-bottom: var(--space-6); }
+  .tool-card__head .kc-num { font-size: 48px; }
+  .tool-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-6); }
+  .tool-check { display: flex; align-items: flex-start; gap: var(--space-3); margin-top: var(--space-6); cursor: pointer; font-weight: 700; }
+  .tool-check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--ink); flex: 0 0 auto; }
+  .tool-check span small { display: block; font-weight: 400; font-size: 13px; color: var(--ink-muted); }
+  .tool-selected { margin-top: var(--space-4); }
+  .tool-stock-note { margin-top: var(--space-3); font-size: 13px; color: var(--ink-muted); }
+
+  .parts-head, .part-row { display: grid; grid-template-columns: minmax(0, 2.2fr) repeat(2, minmax(0, 1.2fr)) minmax(0, .8fr) 48px; gap: var(--space-3); align-items: end; }
+  .parts-head { font-size: 13px; font-weight: 700; color: var(--ink-muted); padding: 0 2px var(--space-2); }
+  .part-row { padding: var(--space-3) 0; border-top: 1px dashed var(--line); }
+  .part-row:first-of-type { border-top: 0; }
+  .part-row .kc-field__label { display: none; }
+  .part-del { width: 48px; height: 48px; border: var(--line-w) solid var(--line-strong); background: var(--paper-raised); border-radius: var(--radius-pill); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .part-del:hover { border-color: var(--apple); color: var(--apple); }
+  .parts-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+  .tool-submit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin: var(--space-8) 0 var(--space-6); }
+  #tool-errors { margin-bottom: var(--space-8); }
+  .tool-import { margin-bottom: var(--space-8); }
+  .tool-import a { color: inherit; font-weight: 700; }
+
+  .results-band { padding: var(--space-16) 0; }
+  .results-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8); }
+  .results-buy { margin-top: var(--space-8); font-size: 18px; font-weight: 700; }
+  .results-buy b { color: var(--wood); }
+  .sheets { display: grid; gap: var(--space-12); padding: var(--space-16) 0 var(--space-8); }
+  .sheet-card { background: var(--paper-raised); border: var(--line-w) solid var(--ink); box-shadow: var(--shadow); padding: 24px 28px 28px; }
+  .sheet-card .kc-spec { margin-bottom: var(--space-4); }
+  .kc-sheet__board.is-thin { aspect-ratio: auto !important; height: 84px; }
+  .parts-summary { padding-bottom: var(--space-12); }
+  .parts-summary .kc-table { margin-top: var(--space-4); }
+  .results-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); padding-bottom: var(--space-8); }
+
+  @media (max-width: 760px) {
+    .tool-card { padding: 20px 18px 24px; }
+    .tool-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tool-fields .kc-field:last-child { grid-column: 1 / -1; }
+    .parts-head { display: none; }
+    /* スマホ：名前を1段目、長さ・幅・枚数・削除を2段目に */
+    .part-row { grid-template-columns: repeat(3, minmax(0, 1fr)) 48px; grid-template-areas: "name name name del" "len wid qty qty"; }
+    .part-row .f-name { grid-area: name; } .part-row .f-len { grid-area: len; } .part-row .f-wid { grid-area: wid; } .part-row .f-qty { grid-area: qty; } .part-row .part-del { grid-area: del; }
+    .part-row .kc-field__label { display: block; font-size: 12px; }
+    .part-row .kc-field__unit { display: none; } /* 幅が狭いので単位は見出しに書く */
+    .part-row .kc-field__box { padding: 0 10px; }
+    .part-row .f-name .kc-field__label { display: none; }
+    .results-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+    .sheet-card { padding: 16px 14px 20px; }
+    .kc-sheet__frame { padding: 24px 0 0 22px; }
+    .kc-dim--h { left: 22px; } .kc-dim--v { top: 24px; left: 6px; }
+  }
+  @media print {
+    .results-band { background: #fff !important; color: var(--ink) !important; padding: 0 0 6mm; }
+    .results-band .kc-stat__value { font-size: 22pt; }
+    .results-band .kc-section-head, .results-band h2 { margin-bottom: 2mm !important; font-size: 18pt !important; }
+    .results-stats { gap: 2mm 6mm !important; margin-top: 2mm !important; }
+    .results-stats .kc-stat { padding-top: 2mm !important; padding-bottom: 1mm !important; }
+    .results-buy { margin-top: 2mm !important; }
+    .results-buy b { color: var(--ink); }
+    .results-band .kc-stat--accent .kc-stat__value { color: var(--burgundy); } /* 白い紙では木の色が薄いため */
+    .results-band .kc-label { color: var(--ink-muted); }
+    .sheets { padding: 4mm 0; gap: 6mm; }
+    .sheet-card { box-shadow: none; padding: 4mm; }
+    .print-head { display: block !important; margin-bottom: 4mm; }
+    /* 部材表は分けずに、なるべく1枚に収める（長い表はそのまま次のページへ） */
+    .parts-summary { margin-top: 2mm !important; padding: 0 !important; break-inside: avoid; }
+    .parts-summary .kc-heading { font-size: 14pt; margin-bottom: 2mm; }
+    .parts-summary .kc-table { font-size: 10pt; }
+    .parts-summary .kc-table th, .parts-summary .kc-table td { padding-top: 4px; padding-bottom: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="kc-header">
+  <div class="kc-container kc-header__inner">
+    <a class="kc-logo" href="index.html">
+      <img src="assets/img/logo-mark.svg" alt="" width="48" height="48">
+      <span class="kc-logo__name"><span class="kc-logo__ja">暮らしクラフト</span><span class="kc-logo__en">Kurashi Craft</span></span>
+    </a>
+    <nav class="kc-nav" aria-label="メイン">
+      <a href="tool.html" aria-current="page">板取りツール</a>
+      <a href="menu.html">DIYメニュー</a>
+      <a href="index.html#notes">読みもの</a>
+      <a href="index.html#about">このサイトについて</a>
+    </nav>
+    <a class="kc-btn kc-btn--primary kc-btn--sm kc-header__cta" href="#tool-form">板取り図をつくる</a>
+  </div>
+</header>
+
+<main>
+  <div class="kc-container">
+    <div class="print-head kc-print-only">
+      <p class="kc-label">暮らしクラフト — 板取り図</p>
+      <p id="print-summary" class="kc-small"></p>
+    </div>
+
+    <section class="tool-intro kc-no-print">
+      <div class="kc-spec"><span>Tool — Cutting plan</span><span>無料 · 登録不要</span></div>
+      <h1 class="kc-display" style="margin-top: var(--space-8)">板取り図をつくる</h1>
+      <p class="kc-lead">原板と、切り出したい部材を入れるだけ。ノコ目（刃の厚み）まで考えて、板の上にどう並べるかと、必要な板の枚数を計算します。</p>
+    </section>
+
+    <p id="tool-import" class="kc-alert kc-alert--info tool-import kc-no-print" role="status" hidden></p>
+
+    <form id="tool-form" class="kc-no-print" novalidate>
+      <!-- ① 原板 -->
+      <section class="tool-card" aria-labelledby="h-stock">
+        <div class="tool-card__head"><span class="kc-num" aria-hidden="true">01</span><h2 id="h-stock" class="kc-heading">原板を選ぶ</h2></div>
+        <div class="kc-tabs" role="tablist" aria-label="材料の種類">
+          <button type="button" role="tab" data-tab="sheet" aria-selected="true">合板・ボード</button>
+          <button type="button" role="tab" data-tab="lumber" aria-selected="false">2×4・1×4材</button>
+          <button type="button" role="tab" data-tab="custom" aria-selected="false">自由に入力</button>
+        </div>
+        <div id="stock-options" style="margin-top: var(--space-4)"></div>
+        <div class="tool-fields">
+          <label class="kc-field"><span class="kc-field__label">長さ<span class="kc-label">Length</span></span><span class="kc-field__box"><input id="stock-length" type="number" inputmode="decimal" min="1" step="any" value="1820"><span class="kc-field__unit">mm</span></span></label>
+          <label class="kc-field"><span class="kc-field__label">幅<span class="kc-label">Width</span></span><span class="kc-field__box"><input id="stock-width" type="number" inputmode="decimal" min="1" step="any" value="910"><span class="kc-field__unit">mm</span></span></label>
+          <label class="kc-field"><span class="kc-field__label">刃厚（ノコ目）<span class="kc-label">Kerf</span></span><span class="kc-field__box"><input id="kerf" type="number" inputmode="decimal" min="0" step="any" value="3"><span class="kc-field__unit">mm</span></span><span class="kc-field__help">丸ノコはおよそ 2〜3mm。お店のカットは店に確認を。</span></label>
+        </div>
+        <p id="stock-selected" class="kc-alert kc-alert--info tool-selected" aria-live="polite"></p>
+        <label class="tool-check"><input type="checkbox" id="keep-grain"><span>木目の向きをそろえる（部材を回転させない）<small>天板など、木目を長い方向に通したいときに。入りきらないときは枚数が増えることがあります。</small></span></label>
+      </section>
+
+      <!-- ② 部材 -->
+      <section class="tool-card" aria-labelledby="h-parts">
+        <div class="tool-card__head"><span class="kc-num" aria-hidden="true">02</span><h2 id="h-parts" class="kc-heading">切り出したい部材</h2></div>
+        <div class="parts-head" aria-hidden="true"><span>名前</span><span>長さ（mm）</span><span>幅（mm）</span><span>枚数</span><span></span></div>
+        <div id="parts"></div>
+        <div class="parts-actions">
+          <button type="button" class="kc-btn kc-btn--sm" id="add-part">＋ 部材を追加</button>
+        </div>
+      </section>
+
+      <div id="tool-errors" class="kc-alert" role="alert" hidden></div>
+
+      <div class="tool-submit">
+        <button type="submit" class="kc-btn kc-btn--primary kc-btn--lg">板取り図をつくる <span aria-hidden="true">→</span></button>
+        <button type="button" class="kc-btn kc-btn--text" id="reset">入力をリセット</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 結果 -->
+  <div id="results" hidden>
+    <section class="kc-section--dark results-band" aria-labelledby="h-results">
+      <div class="kc-container">
+        <div class="kc-section-head" style="margin-bottom: var(--space-8)">
+          <div class="kc-section-head__title"><span class="kc-label">Result</span><h2 id="h-results" class="kc-display">計算の結果</h2></div>
+        </div>
+        <div class="results-stats" id="stats"></div>
+        <p class="results-buy" id="buy"></p>
+      </div>
+    </section>
+    <div class="kc-container">
+      <div class="sheets" id="sheets"></div>
+      <section class="parts-summary" aria-labelledby="h-summary">
+        <h2 id="h-summary" class="kc-heading">部材表</h2>
+        <table class="kc-table" id="summary-table"></table>
+      </section>
+      <div class="results-actions kc-no-print">
+        <button type="button" class="kc-btn kc-btn--primary" id="print">印刷する（A4 縦）</button>
+        <a class="kc-btn" href="#tool-form">入力を直す</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="kc-container">
+    <!-- kc:shop:tool -->
+    <aside class="kc-ad" aria-label="広告">
+      <span class="kc-ad__label">広告</span>
+      <a class="kc-ad__house" href="menu.html"><span><b>何をつくるか迷ったら</b><br><span class="kc-small">DIY・家具の設計図メニューから選べます</span></span><span class="kc-btn kc-btn--sm">見てみる →</span></a>
+    </aside>
+    <!-- /kc:shop -->
+  </div>
+</main>
+
+<footer class="kc-footer">
+  <div class="kc-container kc-footer__inner">
+    <a class="kc-logo" href="index.html" style="color: var(--on-dark)">
+      <svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true"><g fill="currentColor"><path d="M32 30 C 22 30 15 24 12 13 C 24 13 31 19 32 30 Z"/><path d="M32 25 C 41 24 48 18 51 8 C 40 8 33 14 32 25 Z"/></g><g stroke="currentColor" stroke-width="3" fill="none"><line x1="32" y1="38" x2="32" y2="24"/><rect x="6" y="38" width="52" height="11"/><line x1="6" y1="57" x2="58" y2="57"/><line x1="6" y1="53" x2="6" y2="61"/><line x1="58" y1="53" x2="58" y2="61"/></g></svg>
+      <span class="kc-logo__name"><span class="kc-logo__ja">暮らしクラフト</span></span>
+    </a>
+    <nav class="kc-footer__nav" aria-label="フッター"><a href="tool.html">板取りツール</a><a href="menu.html">DIYメニュー</a><a href="index.html#notes">読みもの</a><a href="index.html#about">このサイトについて</a><a href="ads.html">広告について</a></nav>
+  </div>
+  <div class="kc-container kc-footer__copy">© 2026 Kurashi Craft</div>
+</footer>
+
+<script src="assets/js/stock.js"></script>
+<script src="assets/js/packer.js"></script>
+<script src="assets/js/tool.js"></script>
+</body>
+</html>

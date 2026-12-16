@@ -1,1294 +1,418 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cutting Master - DIYカット割り出しツール</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <style>
-:root {
-    --bg-color: #0f172a;
-    --surface-color: #1e293b;
-    --surface-hover: #334155;
-    --primary: #3b82f6;
-    --primary-hover: #2563eb;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --border-color: #334155;
-    --wood-color: #d97706;
-    --wood-bg: #fef3c7;
-    --wood-border: #b45309;
-    --kerf-color: #ef4444;
-    --error-bg: #7f1d1d;
-    --error-text: #fca5a5;
-    --radius: 12px;
-    --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-}
-
-/* Base & Reset */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: 'Inter', 'Noto Sans JP', sans-serif;
-    background-color: var(--bg-dark);
-    color: var(--text-main);
-    line-height: 1.6;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
-
-.hidden {
-    display: none !important;
-}
-
-/* Header */
-.app-header {
-    background-color: var(--surface-color);
-    border-bottom: 1px solid var(--border-color);
-    padding: 24px 20px;
-    margin-bottom: 32px;
-    text-align: center;
-    box-shadow: var(--shadow);
-}
-
-.header-container {
-    max-width: 800px;
-    margin: 0 auto;
-}
-
-.app-header h1 {
-    font-size: 1.8rem;
-    font-weight: 700;
-    margin-bottom: 8px;
-    color: var(--text-main);
-}
-
-.app-header p {
-    color: var(--text-muted);
-    font-size: 0.95rem;
-}
-
-/* Typography */
-h1, h2, h3 {
-    margin-bottom: 0.5em;
-    font-weight: 700;
-}
-
-h1 {
-    font-size: 2.5rem;
-    line-height: 1.2;
-    margin-bottom: 24px;
-}
-
-h1 .highlight {
-    background: linear-gradient(135deg, #60a5fa, #3b82f6);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-
-/* Layout Components */
-.site-header {
-    background-color: var(--bg-panel);
-    border-bottom: 1px solid var(--border-color);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-}
-
-.header-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 16px 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: var(--text-main);
-}
-
-.logo-icon {
-    font-size: 1.5rem;
-}
-
-.nav-links {
-    display: flex;
-    gap: 24px;
-}
-
-.nav-links a {
-    color: var(--text-muted);
-    text-decoration: none;
-    font-weight: 500;
-    font-size: 0.95rem;
-    transition: color 0.2s;
-}
-
-.nav-links a:hover, .nav-links a.active {
-    color: var(--text-main);
-}
-
-/* Page Frame */
-.page-wrapper {
-    flex: 1;
-    max-width: 1200px;
-    margin: 0 auto;
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 280px; /* Left: Content, Right: Ad Sidebar */
-    gap: 32px;
-    padding: 32px 24px;
-}
-
-/* When viewed on very small screens, drop sidebar to bottom */
-@media (max-width: 900px) {
-    .page-wrapper {
-        grid-template-columns: 1fr;
-    }
-}
-
-.main-content-area {
-    min-width: 0; /* Prevents flex/grid blowouts */
-}
-
-.page-view {
-    display: none;
-    animation: fadeIn 0.4s ease;
-}
-
-.page-view.active {
-    display: block;
-}
-
-/* Landing Page (Home) Specifics */
-.hero-section {
-    text-align: center;
-    padding: 60px 20px;
-    background: linear-gradient(180deg, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0) 100%);
-    border-radius: 16px;
-    margin-bottom: 40px;
-    border: 1px solid var(--border-color);
-}
-
-.hero-subtitle {
-    font-size: 1.1rem;
-    color: var(--text-muted);
-    max-width: 600px;
-    margin: 0 auto 32px;
-}
-
-.pulse-btn {
-    font-size: 1.1rem;
-    padding: 16px 32px;
-    border-radius: 30px;
-    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.pulse-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
-}
-
-.features-section {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 24px;
-}
-
-.feature-card {
-    background-color: var(--bg-panel);
-    padding: 24px;
-    border-radius: 12px;
-    border: 1px solid var(--border-color);
-    text-align: center;
-}
-
-.feature-icon {
-    font-size: 2.5rem;
-    margin-bottom: 16px;
-}
-
-.feature-card h3 {
-    font-size: 1.1rem;
-    margin-bottom: 12px;
-}
-
-.feature-card p {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-}
-
-/* App Header */
-.app-header-lite {
-    margin-bottom: 24px;
-}
-
-.app-header-lite h2 {
-    font-size: 1.5rem;
-    color: var(--text-main);
-}
-.app-header-lite p {
-    color: var(--text-muted);
-    font-size: 0.95rem;
-}
-
-/* Ad Sidebar */
-.ad-sidebar {
-    height: 100%;
-}
-
-.ad-sticky-container {
-    position: sticky;
-    top: 88px; /* Below header */
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-}
-
-.ad-placeholder {
-    background-color: var(--bg-panel);
-    border: 1px dashed var(--border-color);
-    border-radius: 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-muted);
-    position: relative;
-    overflow: hidden;
-}
-
-.ad-badge {
-    position: absolute;
-    top: 0;
-    left: 0;
-    background-color: rgba(255,255,255,0.1);
-    font-size: 0.65rem;
-    padding: 2px 6px;
-    border-bottom-right-radius: 4px;
-}
-
-.ad-content {
-    text-align: center;
-    padding: 20px;
-    font-weight: 600;
-}
-
-.square-ad {
-    width: 250px;
-    height: 250px;
-    margin: 0 auto;
-}
-
-.vertical-ad {
-    width: 250px;
-    height: 400px;
-    margin: 0 auto;
-}
-
-/* Footer */
-.site-footer {
-    margin-top: auto;
-    padding: 24px;
-    text-align: center;
-    border-top: 1px solid var(--border-color);
-    color: var(--text-muted);
-    font-size: 0.85rem;
-}
-
-/* Main Container (Existing tool override) */
-.container {
-    width: 100%;
-    margin: 0;
-}
-
-/* Container */
-.container {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 0 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-}
-
-/* Panels */
-.panel {
-    background-color: var(--surface-color);
-    border-radius: var(--radius);
-    padding: 24px;
-    border: 1px solid var(--border-color);
-    box-shadow: var(--shadow);
-}
-
-.panel h2 {
-    font-size: 1.3rem;
-    margin-bottom: 20px;
-    border-bottom: 1px solid var(--border-color);
-    padding-bottom: 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.icon {
-    font-size: 1.4rem;
-}
-
-/* Forms */
-.form-group-section {
-    margin-bottom: 28px;
-}
-
-.form-group-section h3 {
-    font-size: 1rem;
-    color: var(--text-muted);
-    margin-bottom: 16px;
-    font-weight: 600;
-}
-
-.input-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-}
-
-.input-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.input-group label {
-    font-size: 0.9rem;
-    font-weight: 500;
-}
-
-.unit {
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    font-weight: normal;
-}
-
-.input-group input {
-    background-color: var(--bg-color);
-    border: 1px solid var(--border-color);
-    color: var(--text-main);
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: 1rem;
-    transition: all 0.2s;
-}
-
-.input-group input:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
-}
-
-/* Dynamic Pieces List */
-.pieces-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-}
-
-.pieces-header h3 {
-    margin-bottom: 0;
-}
-
-.pieces-list-labels {
-    display: grid;
-    grid-template-columns: 2fr 1.2fr 1.2fr 1fr 40px;
-    gap: 12px;
-    padding: 0 4px 8px;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    font-weight: 500;
-}
-
-#pieces-container {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.piece-row {
-    display: grid;
-    grid-template-columns: 2fr 1.2fr 1.2fr 1fr 40px;
-    gap: 12px;
-    align-items: center;
-    animation: fadeIn 0.3s ease-out;
-}
-
-.piece-row input {
-    background-color: var(--bg-color);
-    border: 1px solid var(--border-color);
-    color: var(--text-main);
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: 1rem;
-    width: 100%;
-    transition: all 0.2s;
-}
-
-.piece-row input:focus {
-    outline: none;
-    border-color: var(--primary);
-}
-
-.del-piece-btn {
-    background-color: rgba(239, 68, 68, 0.1);
-    color: #ef4444;
-    border: 1px solid rgba(239, 68, 68, 0.2);
-    border-radius: 8px;
-    height: 42px;
-    font-size: 1.2rem;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.del-piece-btn:hover {
-    background-color: rgba(239, 68, 68, 0.2);
-    color: #fca5a5;
-}
-
-.tertiary-btn {
-    background-color: rgba(59, 130, 246, 0.1);
-    color: var(--primary);
-    border: 1px solid rgba(59, 130, 246, 0.2);
-    padding: 8px 16px;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.tertiary-btn:hover {
-    background-color: rgba(59, 130, 246, 0.2);
-}
-
-
-/* Buttons */
-.form-actions {
-    display: flex;
-    gap: 16px;
-    margin-top: 24px;
-}
-
-.primary-btn {
-    background-color: var(--primary);
-    color: white;
-    border: none;
-    padding: 14px 24px;
-    border-radius: 8px;
-    font-size: 1.05rem;
-    font-weight: 600;
-    cursor: pointer;
-    flex: 2;
-    transition: background-color 0.2s;
-}
-
-.primary-btn:hover {
-    background-color: var(--primary-hover);
-}
-
-.secondary-btn {
-    background-color: transparent;
-    color: var(--text-main);
-    border: 1px solid var(--border-color);
-    padding: 14px 24px;
-    border-radius: 8px;
-    font-size: 1rem;
-    font-weight: 500;
-    cursor: pointer;
-    flex: 1;
-    transition: all 0.2s;
-}
-
-.secondary-btn:hover {
-    background-color: var(--surface-hover);
-}
-
-/* Error */
-.error-container {
-    background-color: var(--error-bg);
-    border: 1px solid var(--error-text);
-    color: var(--error-text);
-    padding: 16px;
-    border-radius: var(--radius);
-    text-align: center;
-    font-weight: 500;
-}
-
-/* Results */
-.results-container {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    animation: fadeIn 0.4s ease-out;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-/* Cut List */
-.cut-list-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 12px;
-}
-
-.cut-item {
-    background-color: var(--bg-color);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-left: 4px solid var(--primary);
-}
-
-.cut-item-name {
-    font-weight: 600;
-    color: var(--text-muted);
-}
-
-.cut-item-dim {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--text-main);
-}
-
-/* Layout Diagram 2D Panel */
-.layout-wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-}
-
-.board-container {
-    background-color: var(--bg-color);
-    padding: 20px;
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-}
-
-.board-title {
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-}
-
-.board-2d-canvas {
-    position: relative;
-    background: repeating-linear-gradient(
-        45deg,
-        #1e293b,
-        #1e293b 10px,
-        #334155 10px,
-        #334155 20px
-    );
-    border: 2px solid #222;
-    border-radius: 4px;
-    width: 100%;
-    margin: 0 auto;
-    overflow: hidden;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
-}
-
-.board-2d-piece {
-    position: absolute;
-    background-color: var(--wood-bg);
-    border-right: 1px solid var(--wood-border);
-    border-bottom: 2px solid rgba(0,0,0,0.1);
-    border-top: 1px solid rgba(255,255,255,0.2);
-    box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
-    color: var(--wood-border);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.85rem;
-    font-weight: 700;
-    overflow: hidden;
-    text-align: center;
-    background-image: repeating-linear-gradient(0deg, transparent, transparent 10px, rgba(217,119,6,0.05) 10px, rgba(217,119,6,0.05) 20px);
-    transition: transform 0.2s, z-index 0.2s;
-}
-
-.board-2d-piece:hover {
-    transform: scale(1.02);
-    z-index: 10;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.5);
-}
-
-.board-2d-piece span.name {
-    font-size: 0.9rem;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    max-width: 90%;
-    overflow: hidden;
-}
-
-.board-2d-piece span.dim {
-    font-size: 0.70rem;
-    font-weight: 500;
-}
-
-.board-2d-piece.very-small span {
-    display: none;
-}
-
-/* Stats */
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 16px;
-}
-
-.stat-card {
-    background-color: var(--bg-color);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 20px;
-    text-align: center;
-}
-
-.stat-value {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--primary);
-    margin-bottom: 4px;
-}
-
-.stat-label {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    font-weight: 500;
-}
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>暮らしクラフト | 板取り図と、DIY家具の設計図</title>
+<meta name="description" content="原板のサイズと切り出したい部材を入れるだけで、ノコ目まで考えた板取り図と必要な板の枚数がわかる無料ツール。DIY家具の設計図と、お店に持っていける木取り図もそろえていきます。">
+<link rel="canonical" href="https://kurashi-craft.com/">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="暮らしクラフト">
+<meta property="og:title" content="暮らしクラフト | 板取り図と、DIY家具の設計図">
+<meta property="og:description" content="原板と部材を入れるだけで、板取り図と必要な枚数がわかる無料ツール。">
+<meta property="og:url" content="https://kurashi-craft.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,500&family=Shippori+Mincho+B1:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  /* トップページだけの並べ方 */
+  /* パソコン：左に見出しと説明、右にイラスト。スマホ：見出し → イラスト → 説明とボタン */
+  /* 見出しは1行ずつ折り返さない。2列のときは列の幅に合わせて文字を小さめに */
+  .hero h1 span { white-space: nowrap; }
+  @media (min-width: 961px) { .hero h1 { font-size: clamp(40px, 5.2vw, 72px); } }
+  @media (max-width: 960px) { .hero h1 { font-size: clamp(34px, 11vw, 58px); } }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "head art" "body art"; column-gap: 64px; padding-top: 64px; padding-bottom: 96px; }
+  .hero__head { grid-area: head; align-self: end; }
+  .hero__body { grid-area: body; align-self: start; }
+  .hero__kicker { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  .hero__kicker::before { content: ""; width: 40px; border-top: var(--line-w) solid var(--ink); }
+  .hero__lead { margin-top: 32px; max-width: 470px; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 40px; }
+  .hero__note { margin-top: 20px; font-size: 14px; color: var(--ink-muted); }
+  .hero__note a { font-weight: 700; }
+  .hero__art { grid-area: art; align-self: center; min-width: 0; position: relative; padding: 28px 28px 0 0; }
+  .hero__panel { position: absolute; top: 0; right: 0; width: 78%; height: 86%; background: var(--sky); border: var(--line-w) solid var(--ink); transform: translateY(calc(var(--heroShift, 0) * 1px)); transition: transform .2s ease-out; }
+  .hero__frame { position: relative; background: var(--paper); border: var(--line-w) solid var(--ink); box-shadow: var(--shadow-lg); }
+  .hero__frame svg { display: block; width: 100%; height: auto; }
+  .hero .kc-stamp { position: absolute; left: -36px; bottom: -40px; }
+
+  .band-wrap { overflow: hidden; padding: 28px 0; margin: -28px 0; } /* 斜めの帯が画面の外にはみ出さないように */
+  .band { background: var(--sky); border-top: var(--line-w) solid var(--ink); border-bottom: var(--line-w) solid var(--ink); transform: rotate(-2deg); margin: 0 -40px; padding: 18px 0; white-space: nowrap; overflow: hidden; }
+  .band span { font-family: var(--font-display); font-style: italic; font-size: 30px; padding-left: 60px; }
+  .band i { font-style: normal; color: var(--burgundy); }
+
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; align-items: start; }
+  .step { background: var(--paper-raised); border: var(--line-w) solid var(--ink); box-shadow: var(--shadow); }
+  .step:nth-child(2) { margin-top: 48px; }
+  .step:nth-child(3) { margin-top: 96px; }
+  .step > svg { display: block; width: 100%; height: auto; }
+  .step__body { padding: 24px 28px 30px; }
+  .step__body h3 { margin: 14px 0 6px; font-size: 20px; }
+  .step__body p { color: var(--ink-muted); }
+
+  .menu-banner__text { flex: 1 1 420px; min-width: 0; }
+  .menu-banner__text .kc-heading { margin-top: 14px; font-size: 24px; }
+  .menu-banner__text .kc-display { margin-top: 6px; font-size: clamp(34px, 4vw, 46px); }
+  .menu-banner__text p.desc { margin-top: 18px; max-width: 460px; font-size: 16px; line-height: 1.9; }
+  .menu-banner__text .kc-btn { margin-top: 28px; }
+  .menu-banner__art { flex: 1 1 440px; min-width: 0; position: relative; height: 340px; }
+  .menu-banner__art img { position: absolute; border: var(--line-w) solid var(--ink); box-shadow: var(--shadow); }
+
+  .sample { display: flex; flex-wrap: wrap; gap: 48px; align-items: stretch; }
+  .sample__card { flex: 3 1 600px; min-width: 0; background: var(--paper); color: var(--ink); border: var(--line-w) solid var(--paper); padding: 28px; box-shadow: 10px 10px 0 var(--sky); }
+  .sample__stats { flex: 1 1 260px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+
+  .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; align-items: start; }
+  .notes .kc-card:nth-child(2) { margin-top: 40px; }
+
+  .cta { position: relative; background: var(--burgundy); color: var(--paper-raised); border: var(--line-w) solid var(--ink); box-shadow: 12px 12px 0 var(--ink); padding: 64px 56px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center; justify-content: space-between; overflow: hidden; }
+  .cta > * { position: relative; z-index: 1; }
+  .cta .kc-display { font-size: clamp(32px, 4vw, 48px); }
+  .cta__deco { position: absolute; right: -40px; bottom: -60px; opacity: .22; z-index: 0; }
+  .about { max-width: 760px; }
+  .about p + p { margin-top: 14px; }
+
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "art" "body"; row-gap: 40px; }
+    .hero__lead { margin-top: 0; }
+    .steps, .notes { grid-template-columns: 1fr; max-width: 520px; }
+    .step:nth-child(n), .notes .kc-card:nth-child(n) { margin-top: 0; }
+  }
+  @media (max-width: 640px) {
+    .hero { padding-top: 36px; padding-bottom: 72px; gap: 48px; }
+    .hero__art { padding: 16px 16px 0 0; }
+    .hero .kc-stamp { width: 96px; height: 96px; left: -8px; bottom: -28px; }
+    .hero .kc-stamp__big { font-size: 20px; }
+    .band span { font-size: 22px; }
+    .menu-banner__art { height: 240px; }
+    .sample__card { padding: 16px; box-shadow: 6px 6px 0 var(--sky); }
+    .cta { padding: 40px 24px; }
+  }
+</style>
 </head>
 <body>
-    <!-- Top Navigation Header -->
-    <header class="site-header">
-        <div class="header-inner">
-            <div class="logo">
-                <span class="logo-icon">📐</span>
-                <span class="logo-text">Cutting Master</span>
-            </div>
-            <nav class="nav-links">
-                <a href="#" id="nav-home" class="active">ホーム</a>
-                <a href="#" id="nav-tool">ツールを使う</a>
-            </nav>
+
+<div class="kc-ticker" aria-hidden="true"><span class="kc-ticker__track">無料 · 登録不要 ✦ Kerf-aware cutting plans ✦ 1820 × 910 · 2430 × 1220 · 2×4 6F ✦ ラワン · シナ · OSB · パイン集成材 ✦ 無料 · 登録不要 ✦ Kerf-aware cutting plans</span></div>
+
+<header class="kc-header">
+  <div class="kc-container kc-header__inner">
+    <a class="kc-logo" href="index.html" aria-current="page">
+      <svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true"><path d="M32 30 C 22 30 15 24 12 13 C 24 13 31 19 32 30 Z" fill="#5e6630"/><path d="M32 25 C 41 24 48 18 51 8 C 40 8 33 14 32 25 Z" fill="#5e6630"/><line x1="32" y1="38" x2="32" y2="24" stroke="#2e1a12" stroke-width="3"/><rect x="6" y="38" width="52" height="11" fill="#e2c69a" stroke="#8a5a2b" stroke-width="3"/><g stroke="#3d6a99" stroke-width="3"><line x1="6" y1="57" x2="58" y2="57"/><line x1="6" y1="53" x2="6" y2="61"/><line x1="58" y1="53" x2="58" y2="61"/></g></svg>
+      <span class="kc-logo__name"><span class="kc-logo__ja">暮らしクラフト</span><span class="kc-logo__en">Kurashi Craft</span></span>
+    </a>
+    <nav class="kc-nav" aria-label="メイン">
+      <a href="tool.html">板取りツール</a>
+      <a href="menu.html">DIYメニュー</a>
+      <a href="#notes">読みもの</a>
+      <a href="#about">このサイトについて</a>
+    </nav>
+    <a class="kc-btn kc-btn--primary kc-btn--sm kc-header__cta" href="tool.html">板取り図をつくる</a>
+  </div>
+</header>
+
+<main>
+  <!-- ヒーロー -->
+  <section class="kc-container hero">
+    <div class="hero__head">
+      <p class="hero__kicker"><span class="kc-label">No.01 — For DIY furniture &amp; shelves</span></p>
+      <h1 class="kc-display-xl">暮らしに、<br><span class="kc-marker">ちょっと便利な</span><br><span class="kc-accent">板取りツール</span></h1>
+    </div>
+    <div class="hero__art" id="hero-art">
+      <div class="hero__panel" aria-hidden="true"></div>
+      <div class="hero__frame kc-float">
+        <svg viewBox="0 0 640 580" role="img" aria-label="合板の板取り図の前に、観葉植物を載せたスツールと差し金が置かれたイラスト" style="display: block; width: 100%; height: auto">
+  
+  <rect x="0" y="0" width="640" height="580" fill="#f3eddf"/>
+  
+  <g stroke="#3d6a99" stroke-width="1.5" fill="none">
+    <line x1="60" y1="26" x2="600" y2="26"/>
+    <line x1="60" y1="20" x2="60" y2="32"/><line x1="600" y1="20" x2="600" y2="32"/>
+    <line x1="34" y1="52" x2="34" y2="452"/>
+    <line x1="28" y1="52" x2="40" y2="52"/><line x1="28" y1="452" x2="40" y2="452"/>
+  </g>
+  <rect x="302" y="18" width="56" height="16" fill="#f3eddf"/>
+  <text x="330" y="31" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="13" fill="#3d6a99">1820</text>
+  <rect x="26" y="232" width="16" height="40" fill="#f3eddf"/>
+  <text x="0" y="0" transform="translate(39 252) rotate(-90)" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="13" fill="#3d6a99">910</text>
+
+  
+  <rect x="60" y="52" width="540" height="400" fill="#b7d1ea" stroke="#2e1a12" stroke-width="1.5"/>
+  
+  <g stroke="#8a5a2b" stroke-width="1.5" fill="#e2c69a">
+    <rect x="60.75" y="52.75" width="264" height="176"/>
+    <rect x="328.75" y="52.75" width="160" height="104"/>
+    <rect x="60.75" y="232.75" width="168" height="104"/>
+  </g>
+  <g stroke="#8a5a2b" stroke-opacity=".35" stroke-width="1">
+    <line x1="92" y1="53" x2="92" y2="228"/><line x1="128" y1="53" x2="128" y2="228"/><line x1="170" y1="53" x2="170" y2="228"/>
+    <line x1="214" y1="53" x2="214" y2="228"/><line x1="262" y1="53" x2="262" y2="228"/><line x1="300" y1="53" x2="300" y2="228"/>
+    <line x1="360" y1="53" x2="360" y2="156"/><line x1="404" y1="53" x2="404" y2="156"/><line x1="452" y1="53" x2="452" y2="156"/>
+    <line x1="96" y1="233" x2="96" y2="336"/><line x1="148" y1="233" x2="148" y2="336"/><line x1="196" y1="233" x2="196" y2="336"/>
+  </g>
+  
+  <g stroke="#b3262e" stroke-width="2">
+    <line x1="327" y1="52" x2="327" y2="452"/>
+    <line x1="60" y1="231" x2="326" y2="231"/>
+    <line x1="328" y1="159" x2="600" y2="159"/>
+    <line x1="231" y1="232" x2="231" y2="338"/>
+  </g>
+  <text x="192" y="146" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="13" fill="#2e1a12">900 × 600</text>
+  <text x="408" y="78" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="13" fill="#2e1a12">540 × 360</text>
+  <text x="144" y="290" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="13" fill="#2e1a12">580 × 360</text>
+
+  
+  <g transform="rotate(-14 130 560)">
+    <rect x="112" y="300" width="22" height="262" fill="#2e1a12"/>
+    <rect x="112" y="540" width="150" height="22" fill="#2e1a12"/>
+    <g stroke="#f3eddf" stroke-width="1.5">
+      <line x1="112" y1="320" x2="122" y2="320"/><line x1="112" y1="340" x2="118" y2="340"/><line x1="112" y1="360" x2="122" y2="360"/>
+      <line x1="112" y1="380" x2="118" y2="380"/><line x1="112" y1="400" x2="122" y2="400"/><line x1="112" y1="420" x2="118" y2="420"/>
+      <line x1="112" y1="440" x2="122" y2="440"/><line x1="112" y1="460" x2="118" y2="460"/><line x1="112" y1="480" x2="122" y2="480"/>
+      <line x1="160" y1="562" x2="160" y2="552"/><line x1="180" y1="562" x2="180" y2="556"/><line x1="200" y1="562" x2="200" y2="552"/>
+      <line x1="220" y1="562" x2="220" y2="556"/><line x1="240" y1="562" x2="240" y2="552"/>
+    </g>
+  </g>
+
+  
+  <g>
+    <polygon points="380,418 392,418 366,566 358,566" fill="#2e1a12"/>
+    <polygon points="528,418 540,418 562,566 554,566" fill="#2e1a12"/>
+    <polygon points="456,420 464,420 462,560 458,560" fill="#5a3a26"/>
+    <line x1="372" y1="500" x2="550" y2="500" stroke="#2e1a12" stroke-width="4"/>
+    <rect x="352" y="400" width="216" height="22" rx="11" fill="#e2c69a" stroke="#8a5a2b" stroke-width="1.5"/>
+  </g>
+
+  <g style="transform-origin: 460px 340px; animation: kc-sway 5s ease-in-out infinite">
+  <g stroke="#2e1a12" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M460 338 C 452 300 430 280 404 268"/>
+    <path d="M460 338 C 464 290 476 260 500 244"/>
+    <path d="M460 338 C 458 290 452 240 446 200"/>
+    <path d="M460 338 C 476 316 500 306 526 304"/>
+  </g>
+  <g fill="#5e6630">
+    <ellipse cx="392" cy="262" rx="50" ry="24" transform="rotate(-28 392 262)"/>
+    <ellipse cx="512" cy="232" rx="54" ry="25" transform="rotate(32 512 232)"/>
+    <ellipse cx="444" cy="182" rx="26" ry="56" transform="rotate(-4 444 182)"/>
+  </g>
+  <ellipse cx="536" cy="300" rx="40" ry="17" transform="rotate(12 536 300)" fill="#8b9150"/>
+  <g stroke="#f3eddf" stroke-width="1.5" fill="none" stroke-linecap="round">
+    <path d="M352 284 L 432 240"/><path d="M470 200 L 556 264"/><path d="M445 130 L 443 236"/><path d="M500 292 L 572 308"/>
+  </g>
+  </g>
+  <polygon points="418,400 502,400 512,344 408,344" fill="#6e1423"/>
+  <rect x="400" y="334" width="120" height="14" fill="#2e1a12"/>
+
+  <g style="animation: kc-blink 2.4s steps(2, end) infinite">
+  <rect x="338" y="112" width="252" height="296" fill="none" stroke="#2e1a12" stroke-width="1.5"/>
+  <g fill="#fbf8f1" stroke="#2e1a12" stroke-width="1.5">
+    <rect x="333" y="107" width="10" height="10"/><rect x="585" y="107" width="10" height="10"/>
+    <rect x="333" y="403" width="10" height="10"/><rect x="585" y="403" width="10" height="10"/>
+    <rect x="459" y="107" width="10" height="10"/><rect x="459" y="403" width="10" height="10"/>
+  </g>
+  <rect x="338" y="88" width="118" height="18" fill="#2e1a12"/>
+  <text x="346" y="101" font-family="DM Mono, ui-monospace, monospace" font-size="11" letter-spacing="1.2" fill="#fbf8f1">PLANT · 01</text>
+
+  </g>
+  <line x1="0" y1="566" x2="640" y2="566" stroke="#2e1a12" stroke-width="2"/>
+</svg>
+      </div>
+      <div class="kc-stamp kc-wobble"><span class="kc-stamp__big">無料</span><span class="kc-label">No sign-up</span></div>
+    </div>
+    <div class="hero__body">
+      <p class="kc-lead hero__lead">原板のサイズと、切り出したい部材を入れるだけ。ノコ目まで考えた板取り図と、必要な板の枚数がすぐにわかります。ホームセンターに行く前の、いちばん最初の道具です。</p>
+      <div class="hero__actions">
+        <a class="kc-btn kc-btn--primary kc-btn--lg" href="tool.html">板取り図をつくる <span aria-hidden="true">→</span></a>
+        <a class="kc-btn kc-btn--lg" href="menu.html">設計図メニューを見る</a>
+      </div>
+      <p class="hero__note">何をつくるか迷ったら、<a href="menu.html">DIY・家具の設計図メニュー</a>から選べます。</p>
+    </div>
+  </section>
+
+  <div class="band-wrap" aria-hidden="true"><div class="band"><span>Lauan <i>✦</i> Shina <i>✦</i> OSB <i>✦</i> Pine <i>✦</i> MDF <i>✦</i> Cedar <i>✦</i> Lauan <i>✦</i> Shina <i>✦</i> OSB <i>✦</i> Pine <i>✦</i> MDF</span></div></div>
+
+  <!-- 3つの手順 -->
+  <section class="kc-container" style="padding-top: 104px; padding-bottom: 96px" aria-labelledby="h-steps">
+    <div class="kc-section-head">
+      <div class="kc-section-head__title"><span class="kc-label">How it works</span><h2 id="h-steps" class="kc-display">3つの手順で、<br>板取り図に。</h2></div>
+      <p class="kc-section-head__lead">寸法を入れて、ボタンを押すだけ。<br>むずかしい計算は、ぜんぶツールにまかせてください。</p>
+    </div>
+    <div class="steps">
+      <article class="step" data-step="1">
+        <svg viewBox="0 0 400 280" role="img" aria-label="スクロールに合わせて壁に立てかかる合板と、寸法線の入った原板、メジャーのイラスト" style="display: block; width: 100%; height: auto; border-bottom: var(--line-w) solid #2e1a12; background: #dce8f3">
+<rect x="196" y="66" width="170" height="200" fill="#2e1a12"/>
+<rect x="190" y="60" width="170" height="200" fill="#b7d1ea" stroke="#2e1a12" stroke-width="2.5"/>
+<rect x="190" y="60" width="98" height="120" fill="#e2c69a" stroke="#8a5a2b" stroke-width="2.5"/>
+<rect x="292" y="60" width="68" height="70" fill="#e2c69a" stroke="#8a5a2b" stroke-width="2.5"/>
+<line x1="290" y1="60" x2="290" y2="260" stroke="#b3262e" stroke-width="2.5"/>
+<line x1="190" y1="182" x2="289" y2="182" stroke="#b3262e" stroke-width="2.5"/>
+<g stroke="#3d6a99" stroke-width="2"><line x1="190" y1="34" x2="360" y2="34"/><line x1="190" y1="27" x2="190" y2="41"/><line x1="360" y1="27" x2="360" y2="41"/></g>
+<rect x="249" y="25" width="52" height="18" fill="#dce8f3"/>
+<text x="275" y="39" text-anchor="middle" font-family="DM Mono, monospace" font-size="13" fill="#3d6a99">1820</text>
+<g style="transform: rotate(calc(var(--lean3, 12) * 1deg)); transform-origin: 136px 262px; transition: transform .25s ease-out">
+<rect x="142" y="46" width="24" height="222" fill="#2e1a12"/><rect x="136" y="40" width="24" height="222" fill="#efe0bf" stroke="#8a5a2b" stroke-width="2.5"/></g>
+<g style="transform: rotate(calc(var(--lean2, 14) * 1deg)); transform-origin: 104px 262px; transition: transform .25s ease-out">
+<rect x="110" y="46" width="24" height="222" fill="#2e1a12"/><rect x="104" y="40" width="24" height="222" fill="#e2c69a" stroke="#8a5a2b" stroke-width="2.5"/></g>
+<g style="transform: rotate(calc(var(--lean1, 16) * 1deg)); transform-origin: 72px 262px; transition: transform .25s ease-out">
+<rect x="78" y="46" width="24" height="222" fill="#2e1a12"/><rect x="72" y="40" width="24" height="222" fill="#c49a63" stroke="#8a5a2b" stroke-width="2.5"/></g>
+<g style="transform: translateX(calc(var(--tapeX, 0) * 1px)); transition: transform .3s ease-out">
+<rect x="246" y="206" width="60" height="52" rx="10" fill="#2e1a12"/><rect x="240" y="200" width="60" height="52" rx="10" fill="#6e1423" stroke="#2e1a12" stroke-width="2.5"/><circle cx="270" cy="226" r="11" fill="#fbf8f1" stroke="#2e1a12" stroke-width="2"/>
+<rect x="300" y="238" width="90" height="10" fill="#e2c69a" stroke="#2e1a12" stroke-width="2"/></g>
+<line x1="0" y1="262" x2="400" y2="262" stroke="#2e1a12" stroke-width="3"/>
+</svg>
+        <div class="step__body"><span class="kc-num" aria-hidden="true">01</span><h3>原板を決める</h3><p>サブロク板（1820 × 910）や 2×4材などの規格から選び、丸ノコの刃厚を入れます。</p></div>
+      </article>
+      <article class="step" data-step="2">
+        <svg viewBox="0 0 400 280" role="img" aria-label="スクロールに合わせて部材が書き込まれていくカットリストと、鉛筆、落ちてくる木片のイラスト" style="display: block; width: 100%; height: auto; border-bottom: var(--line-w) solid #2e1a12; background: #dfe0c4">
+<line x1="0" y1="262" x2="400" y2="262" stroke="#2e1a12" stroke-width="3"/>
+<g transform="rotate(-6 150 150)"><rect x="76" y="46" width="170" height="210" fill="#2e1a12"/><rect x="70" y="40" width="170" height="210" fill="#fbf8f1" stroke="#2e1a12" stroke-width="2.5"/>
+<rect x="70" y="40" width="170" height="26" fill="#2e1a12"/><text x="82" y="58" font-family="DM Mono, monospace" font-size="11" letter-spacing="1.2" fill="#fbf8f1">CUT LIST</text>
+<g style="opacity: var(--r1, 1); transition: opacity .3s"><line x1="86" y1="96" x2="224" y2="96" stroke="#cdbfa3" stroke-width="1.5"/><text x="88" y="86" font-family="Zen Kaku Gothic New, sans-serif" font-size="14" font-weight="700" fill="#2e1a12">天板</text><text x="222" y="86" text-anchor="end" font-family="DM Mono, monospace" font-size="12" fill="#2e1a12">1200×600</text></g><g style="opacity: var(--r2, 1); transition: opacity .3s"><line x1="86" y1="134" x2="224" y2="134" stroke="#cdbfa3" stroke-width="1.5"/><text x="88" y="124" font-family="Zen Kaku Gothic New, sans-serif" font-size="14" font-weight="700" fill="#2e1a12">側板</text><text x="222" y="124" text-anchor="end" font-family="DM Mono, monospace" font-size="12" fill="#2e1a12">900×300</text></g><g style="opacity: var(--r3, 1); transition: opacity .3s"><line x1="86" y1="172" x2="224" y2="172" stroke="#cdbfa3" stroke-width="1.5"/><text x="88" y="162" font-family="Zen Kaku Gothic New, sans-serif" font-size="14" font-weight="700" fill="#2e1a12">棚板</text><text x="222" y="162" text-anchor="end" font-family="DM Mono, monospace" font-size="12" fill="#2e1a12">600×280</text></g><g style="opacity: var(--r4, 1); transition: opacity .3s"><line x1="86" y1="210" x2="224" y2="210" stroke="#cdbfa3" stroke-width="1.5"/><text x="88" y="200" font-family="Zen Kaku Gothic New, sans-serif" font-size="14" font-weight="700" fill="#2e1a12">背板</text><text x="222" y="200" text-anchor="end" font-family="DM Mono, monospace" font-size="12" fill="#2e1a12">900×600</text></g></g>
+<g style="transform: translate(calc(var(--penX, -12) * 1px), calc(var(--penY, 107) * 1px)); transition: transform .3s ease-out"><g transform="rotate(38 300 150)"><rect x="236" y="138" width="150" height="20" fill="#6e1423" stroke="#2e1a12" stroke-width="2.5"/><rect x="386" y="138" width="14" height="20" fill="#dfe0c4" stroke="#2e1a12" stroke-width="2.5"/><polygon points="236,138 236,158 206,148" fill="#e2c69a" stroke="#2e1a12" stroke-width="2.5"/><polygon points="214,144 214,152 206,148" fill="#2e1a12"/></g></g>
+<g style="transform: translateY(calc(var(--drop1, 0) * 1px)) rotate(calc(var(--rot1, 0) * 1deg)); transform-origin: 326px 224px; transition: transform .35s ease-out"><g transform="rotate(10 320 228)"><rect x="290" y="210" width="80" height="36" fill="#2e1a12"/><rect x="286" y="206" width="80" height="36" fill="#e2c69a" stroke="#8a5a2b" stroke-width="2.5"/></g></g>
+<g style="transform: translateY(calc(var(--drop2, 0) * 1px)); transition: transform .35s ease-out"><g transform="rotate(-8 300 120)"><rect x="294" y="74" width="46" height="60" fill="#2e1a12"/><rect x="290" y="70" width="46" height="60" fill="#e2c69a" stroke="#8a5a2b" stroke-width="2.5"/></g></g>
+</svg>
+        <div class="step__body"><span class="kc-num" aria-hidden="true">02</span><h3>部材を書き出す</h3><p>天板・側板・棚板など、つくりたい家具の部材と枚数を並べます。</p></div>
+      </article>
+      <article class="step" data-step="3">
+        <svg viewBox="0 0 400 280" role="img" aria-label="スクロールに合わせて丸ノコが赤い線に沿って進み、板が切れていくイラスト" style="display: block; width: 100%; height: auto; border-bottom: var(--line-w) solid #2e1a12; background: #b7d1ea">
+<polygon points="26,206 386,156 386,220 26,270" fill="#2e1a12"/>
+<polygon points="20,200 380,150 380,214 20,264" fill="#e2c69a" stroke="#8a5a2b" stroke-width="2.5"/><line x1="50" y1="199.8" x2="50" y2="255.8" stroke="#8a5a2b" stroke-opacity=".35" stroke-width="1.5"/><line x1="84" y1="195.1" x2="84" y2="251.1" stroke="#8a5a2b" stroke-opacity=".35" stroke-width="1.5"/><line x1="118" y1="190.4" x2="118" y2="246.4" stroke="#8a5a2b" stroke-opacity=".35" stroke-width="1.5"/><line x1="152" y1="185.7" x2="152" y2="241.7" stroke="#8a5a2b" stroke-opacity=".35" stroke-width="1.5"/><line x1="186" y1="180.9" x2="186" y2="236.9" stroke="#8a5a2b" stroke-opacity=".35" stroke-width="1.5"/><line x1="220" y1="176.2" x2="220" y2="232.2" stroke="#8a5a2b" stroke-opacity=".35" stroke-width="1.5"/><line x1="254" y1="171.5" x2="254" y2="227.5" stroke="#8a5a2b" stroke-opacity=".35" stroke-width="1.5"/><line x1="288" y1="166.8" x2="288" y2="222.8" stroke="#8a5a2b" stroke-opacity=".35" stroke-width="1.5"/><line x1="322" y1="162.1" x2="322" y2="218.1" stroke="#8a5a2b" stroke-opacity=".35" stroke-width="1.5"/><line x1="356" y1="157.3" x2="356" y2="213.3" stroke="#8a5a2b" stroke-opacity=".35" stroke-width="1.5"/>
+<line x1="20" y1="232" x2="380" y2="182" stroke="#b3262e" stroke-width="3" stroke-dasharray="10 7"/>
+<line x1="20" y1="232" x2="310" y2="191.7" class="js-cut" stroke="#2e1a12" stroke-width="4"/>
+<g style="transform: translate(calc(var(--sawX, 90) * 1px), calc(var(--sawY, -12.5) * 1px)); transition: transform .25s linear">
+<g transform="rotate(-8 220 170)">
+<g style="transform-origin: 220px 150px; animation: kc-spin var(--spin, 3s) linear infinite"><polygon points="282.0,150.0 273.2,159.4 278.3,171.2 266.8,177.0 267.5,189.9 254.7,191.4 251.0,203.7 238.5,200.7 230.8,211.1 220.0,204.0 209.2,211.1 201.5,200.7 189.0,203.7 185.3,191.4 172.5,189.9 173.2,177.0 161.7,171.2 166.8,159.4 158.0,150.0 166.8,140.6 161.7,128.8 173.2,123.0 172.5,110.1 185.3,108.6 189.0,96.3 201.5,99.3 209.2,88.9 220.0,96.0 230.8,88.9 238.5,99.3 251.0,96.3 254.7,108.6 267.5,110.1 266.8,123.0 278.3,128.8 273.2,140.6" fill="#fbf8f1" stroke="#2e1a12" stroke-width="2"/><line x1="220" y1="100" x2="220" y2="200" stroke="#cdbfa3" stroke-width="3"/></g>
+<path d="M156 156 A 70 70 0 0 1 296 156 Z" fill="#2e1a12"/><path d="M150 150 A 70 70 0 0 1 290 150 Z" fill="#6e1423" stroke="#2e1a12" stroke-width="2.5"/>
+<rect x="120" y="150" width="210" height="12" fill="#b7d1ea" stroke="#2e1a12" stroke-width="2"/>
+<rect x="196" y="112" width="70" height="34" rx="6" fill="#b7d1ea" stroke="#2e1a12" stroke-width="2.5"/>
+<g stroke="#2e1a12" stroke-width="2"><line x1="206" y1="118" x2="206" y2="140"/><line x1="216" y1="118" x2="216" y2="140"/><line x1="226" y1="118" x2="226" y2="140"/><line x1="236" y1="118" x2="236" y2="140"/><line x1="246" y1="118" x2="246" y2="140"/><line x1="256" y1="118" x2="256" y2="140"/></g>
+<path d="M216 112 L 226 52 Q 230 40 244 40 L 292 40 Q 304 40 302 54 L 290 112" fill="none" stroke="#2e1a12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="158" cy="124" r="13" fill="#2e1a12"/><line x1="158" y1="124" x2="176" y2="146" stroke="#2e1a12" stroke-width="6"/>
+</g></g>
+<rect x="24" y="24" width="102" height="20" fill="#b3262e"/><text x="33" y="38" font-family="DM Mono, monospace" font-size="11" letter-spacing="1.2" fill="#fbf8f1">KERF 3.0 mm</text>
+</svg>
+        <div class="step__body"><span class="kc-num" aria-hidden="true">03</span><h3>図を持って、切る</h3><p>配置と必要な枚数が出ます。印刷して、カット依頼や作業の手元に。</p></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- DIYメニューへの案内 -->
+  <section class="kc-container" style="padding-bottom: 112px">
+    <a class="kc-banner kc-banner--olive" href="menu.html">
+      <div class="menu-banner__text">
+        <p class="kc-label">Not sure what to make?</p>
+        <p class="kc-heading">何をつくるか、まだ決まっていない人へ。</p>
+        <h2 class="kc-display">DIY・家具の<br><span class="kc-accent">設計図メニュー</span></h2>
+        <p class="desc">シェルフ、スツール、サイドテーブル。組み立ての設計図と、そのままお店に持っていけば切ってもらえる木取り図を、セットで用意していきます。</p>
+        <span class="kc-btn kc-btn--dark">メニューを見る →</span>
+      </div>
+      <div class="menu-banner__art" aria-hidden="true">
+        <img class="kc-bob" src="assets/img/illust/m_stool.svg" alt="" width="400" height="280" style="left: 0; top: 40px; width: 58%; --r: -6deg; transform: rotate(-6deg); animation-duration: 5s">
+        <img class="kc-bob" src="assets/img/illust/m_shelf.svg" alt="" width="400" height="280" style="right: 0; top: 0; width: 58%; --r: 4deg; transform: rotate(4deg); animation-duration: 6.2s; animation-delay: -1.5s">
+        <img class="kc-bob" src="assets/img/illust/m_planter.svg" alt="" width="400" height="280" style="left: 22%; bottom: 0; width: 52%; --r: -1deg; transform: rotate(-1deg); animation-delay: -3s">
+      </div>
+    </a>
+  </section>
+
+  <!-- 計算の見本 -->
+  <section class="kc-section kc-section--dark" aria-labelledby="h-sample">
+    <div class="kc-container">
+      <div class="kc-section-head" style="justify-content: space-between">
+        <div class="kc-section-head__title"><span class="kc-label">Sample — 本棚（W900）</span><h2 id="h-sample" class="kc-display">1枚の板から、<br>ここまでわかる。</h2></div>
+        <a class="kc-btn kc-btn--on-dark" href="tool.html">自分の寸法で試す →</a>
+      </div>
+      <div class="sample">
+        <div class="sample__card kc-sheet">
+          <div class="kc-spec" style="margin-bottom: 24px"><span>Sheet 01 — 1820 × 910</span><span>Kerf 3.0</span></div>
+          <div class="kc-sheet__board" style="aspect-ratio: 1820 / 910" role="img" aria-label="サブロク板1枚の板取り図の見本：背板、側板2枚、天板、棚板と残材">
+            <div class="kc-piece" style="left: 0; top: 0; width: 49.45%; height: 65.93%"><span class="kc-piece__name">背板</span><span class="kc-piece__dim">900 × 600</span></div>
+            <div class="kc-piece" style="left: 0; top: 66.26%; width: 49.45%; height: 32.97%"><span class="kc-piece__name">側板</span><span class="kc-piece__dim">900 × 300</span></div>
+            <div class="kc-piece" style="left: 49.62%; top: 0; width: 49.45%; height: 32.97%"><span class="kc-piece__name">側板</span><span class="kc-piece__dim">900 × 300</span></div>
+            <div class="kc-piece" style="left: 49.62%; top: 33.3%; width: 34.07%; height: 35.16%"><span class="kc-piece__name">天板</span><span class="kc-piece__dim">620 × 320</span></div>
+            <div class="kc-piece" style="left: 49.62%; top: 68.79%; width: 32.97%; height: 30.77%"><span class="kc-piece__name">棚板</span><span class="kc-piece__dim">600 × 280</span></div>
+            <div class="kc-piece kc-piece--offcut" style="left: 83.85%; top: 33.3%; width: 16.15%; height: 66.7%"><span class="kc-piece__name">残材</span><span class="kc-piece__dim">294 × 607</span></div>
+            <div class="kc-kerf" style="left: 49.45%; top: 0; width: 3px; height: 100%"></div>
+            <div class="kc-kerf" style="left: 0; top: 65.95%; width: 49.45%; height: 3px"></div>
+            <div class="kc-kerf" style="left: 49.62%; top: 33%; width: 50.38%; height: 3px"></div>
+            <div class="kc-kerf" style="left: 49.62%; top: 68.5%; width: 34.07%; height: 3px"></div>
+            <div class="kc-select" style="left: calc(49.62% - 6px); top: calc(33.3% - 6px); width: calc(34.07% + 12px); height: calc(35.16% + 12px)"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="kc-legend"><span><i class="is-board"></i>原板</span><span><i></i>部材</span><span><i class="is-kerf"></i>ノコ目</span><span><i class="is-offcut"></i>残材（使える）</span></div>
         </div>
-    </header>
-
-    <!-- Main Content Wrapper with Ad Sidebar (Right) -->
-    <div class="page-wrapper">
-        <div class="main-content-area">
-
-            <!-- PAGE: HOME (Landing Page) -->
-            <div id="page-home" class="page-view active">
-                <section class="hero-section">
-                    <h1>木材のムダを極限まで減らす。<br><span class="highlight">最強の2D板取りOptimizer</span></h1>
-                    <p class="hero-subtitle">
-                        直感的な操作で、ベニヤ板や合板から必要なパーツを最も効率よく切り出すパズルを瞬時に計算。DIYからプロの現場まで、材料費と時間を大幅に節約します。
-                    </p>
-                    <div class="hero-actions">
-                        <button class="primary-btn pulse-btn" id="btn-start-tool">今すぐ無料で計算する</button>
-                    </div>
-                </section>
-                
-                <section class="features-section">
-                    <div class="feature-card">
-                        <div class="feature-icon">🧩</div>
-                        <h3>2Dパッキング技術</h3>
-                        <p>高度なGuillotineアルゴリズムを採用し、四方も自動回転させながらパズルのように完璧に敷き詰めます。</p>
-                    </div>
-                    <div class="feature-card">
-                        <div class="feature-icon">✂️</div>
-                        <h3>ノコ目も正確に計算</h3>
-                        <p>丸ノコの刃の厚み（切り代）を考慮したミリ単位での配置を実現し、切り出し時の誤差をゼロに。</p>
-                    </div>
-                    <div class="feature-card">
-                        <div class="feature-icon">⏱️</div>
-                        <h3>ブラウザで完結</h3>
-                        <p>会員登録や面倒なインストールは一切不要。PCでもスマホでも、ブラウザを開くだけですぐに使えます。</p>
-                    </div>
-                </section>
-            </div>
-
-            <!-- PAGE: TOOL (Calculator) -->
-            <div id="page-tool" class="page-view hidden">
-                <div class="app-header-lite">
-                    <h2>🛠️ 2D 板取り図作成ツール</h2>
-                    <p>1枚板のサイズと、切り出したい部品リストを入力してください。</p>
-                </div>
-
-                <!-- Input Section -->
-                <section class="panel input-panel">
-                    <form id="calculator-form">
-                        <!-- Group 1: Material -->
-                        <div class="form-group-section">
-                            <h3>① 材料情報 (1枚板のサイズ)</h3>
-                            <div class="input-row">
-                                <div class="input-group">
-                                    <label for="mat-length">板の長さ <span class="unit">mm</span></label>
-                                    <input type="number" id="mat-length" value="1820" required min="100">
-                                </div>
-                                <div class="input-group">
-                                    <label for="mat-width">板の幅 <span class="unit">mm</span></label>
-                                    <input type="number" id="mat-width" value="910" required min="100">
-                                </div>
-                                <div class="input-group">
-                                    <label for="cut-kerf">ノコ目 (切り代) <span class="unit">mm</span></label>
-                                    <input type="number" id="cut-kerf" value="3" required min="0">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Group 2: Pieces -->
-                        <div class="form-group-section">
-                            <div class="pieces-header">
-                                <h3>② 切り出したい木材</h3>
-                                <button type="button" id="add-piece-btn" class="tertiary-btn">+ 部品を追加</button>
-                            </div>
-                            
-                            <div class="pieces-list-labels">
-                                <span>名称 (任意)</span>
-                                <span>長さ <span class="unit">mm</span></span>
-                                <span>幅 <span class="unit">mm</span></span>
-                                <span>数量 <span class="unit">枚</span></span>
-                                <span></span> <!-- Empty for delete button -->
-                            </div>
-                            
-                            <div id="pieces-container">
-                                <!-- Default Row 1 -->
-                                <div class="piece-row">
-                                    <input type="text" class="piece-name" placeholder="例: 天板" value="天板">
-                                    <input type="number" class="piece-length" value="1200" required min="1">
-                                    <input type="number" class="piece-width" value="600" required min="1">
-                                    <input type="number" class="piece-qty" value="1" required min="1">
-                                    <button type="button" class="del-piece-btn" title="削除">×</button>
-                                </div>
-                                <!-- Default Row 2 -->
-                                <div class="piece-row">
-                                    <input type="text" class="piece-name" placeholder="例: 棚板" value="棚板">
-                                    <input type="number" class="piece-length" value="600" required min="1">
-                                    <input type="number" class="piece-width" value="300" required min="1">
-                                    <input type="number" class="piece-qty" value="4" required min="1">
-                                    <button type="button" class="del-piece-btn" title="削除">×</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-actions">
-                            <button type="submit" class="primary-btn">板取り図を計算する</button>
-                            <button type="button" id="reset-btn" class="secondary-btn">リセット</button>
-                        </div>
-                    </form>
-                </section>
-
-                <!-- Error Section -->
-                <div id="error-container" class="error-container hidden">
-                    <p id="error-message"></p>
-                </div>
-
-                <!-- Output Section Container -->
-                <div id="results-container" class="results-container hidden">
-                    
-                    <!-- Cut List Config Confirm -->
-                    <section class="panel result-panel">
-                        <h2><span class="icon">📋</span> 計算対象パーツ</h2>
-                        <div id="cut-list" class="cut-list-grid">
-                            <!-- JS injects here -->
-                        </div>
-                    </section>
-
-                    <!-- Board Layout Diagram -->
-                    <section class="panel result-panel">
-                        <h2><span class="icon">📏</span> 効率的な板取り図</h2>
-                        <div id="layout-diagram" class="layout-wrapper">
-                            <!-- JS injects here -->
-                        </div>
-                        <p class="diagram-help">※部品は自動で90度回転して配置される場合があります。</p>
-                    </section>
-
-                    <!-- Loss Stats -->
-                    <section class="panel result-panel stats-panel">
-                        <h2><span class="icon">📊</span> ロス量・統計情報</h2>
-                        <div class="stats-grid" id="stats-grid">
-                            <!-- JS injects here -->
-                        </div>
-                    </section>
-                </div>
-            </div> <!-- End page-tool -->
-
-        </div> <!-- End main content area -->
-
-        <!-- AD SIDEBAR (Right) -->
-        <aside class="ad-sidebar">
-            <div class="ad-sticky-container">
-                <div class="ad-placeholder square-ad">
-                    <span class="ad-badge">スポンサーリンク</span>
-                    <div class="ad-content">
-                        <!-- Affiliate code goes here -->
-                        <p>おすすめの電動工具・<br>丸ノコ特集</p>
-                    </div>
-                </div>
-                
-                <div class="ad-placeholder vertical-ad">
-                    <span class="ad-badge">スポンサーリンク</span>
-                    <div class="ad-content">
-                        <!-- Affiliate code goes here -->
-                        <p>DIY<br>木材<br>通販</p>
-                    </div>
-                </div>
-            </div>
-        </aside>
-    </div> <!-- End page-wrapper -->
-
-    <!-- Site Footer -->
-    <footer class="site-footer">
-        <div class="footer-inner">
-            <p>&copy; 2026 Cutting Master. All rights reserved.</p>
+        <div class="sample__stats">
+          <div class="kc-stat kc-stat--accent"><span class="kc-label">Sheets — 必要な原板</span><div class="kc-stat__value">1<small>枚</small></div></div>
+          <div class="kc-stat"><span class="kc-label">Yield — 歩留まり</span><div class="kc-stat__value">86.9<small>%</small></div></div>
+          <div class="kc-stat"><span class="kc-label">Pieces — 切り出す部材</span><div class="kc-stat__value">5<small>個</small></div></div>
         </div>
-    </footer>
+      </div>
+    </div>
+  </section>
 
-    <script>
-document.addEventListener('DOMContentLoaded', () => {
-    const form = document.getElementById('calculator-form');
-    const resetBtn = document.getElementById('reset-btn');
-    const resultsContainer = document.getElementById('results-container');
-    const errorContainer = document.getElementById('error-container');
-    const errorMessage = document.getElementById('error-message');
-    
-    // Page Navigation Logic
-    const navHome = document.getElementById('nav-home');
-    const navTool = document.getElementById('nav-tool');
-    const pageHome = document.getElementById('page-home');
-    const pageTool = document.getElementById('page-tool');
-    const btnStartTool = document.getElementById('btn-start-tool');
+  <!-- 読みもの -->
+  <section class="kc-container kc-section" id="notes" aria-labelledby="h-notes">
+    <div class="kc-section-head" style="justify-content: space-between">
+      <div class="kc-section-head__title"><span class="kc-label">Notes</span><h2 id="h-notes" class="kc-display">読みもの</h2></div>
+      <span class="kc-tag">近日公開</span>
+    </div>
+    <div class="notes">
+      <article class="kc-card">
+        <img class="kc-card__media" src="assets/img/illust/art1.svg" alt="ラワン、シナ、OSBの3種類の合板の断面のイラスト" width="400" height="300" loading="lazy">
+        <div class="kc-card__body"><span class="kc-tag kc-tag--sky">材料</span><h3 class="kc-heading">ラワン、シナ、OSB。合板の選び方</h3><p class="kc-small">近日公開</p></div>
+      </article>
+      <article class="kc-card">
+        <img class="kc-card__media" src="assets/img/illust/art2.svg" alt="丸ノコの刃と、板に入った3ミリのノコ目のイラスト" width="400" height="300" loading="lazy">
+        <div class="kc-card__body"><span class="kc-tag kc-tag--apple">道具</span><h3 class="kc-heading">ノコ目は何ミリ？ 刃厚の測り方</h3><p class="kc-small">近日公開</p></div>
+      </article>
+      <article class="kc-card">
+        <img class="kc-card__media" src="assets/img/illust/art3.svg" alt="本と観葉植物を飾った2段の壁付け棚のイラスト" width="400" height="300" loading="lazy">
+        <div class="kc-card__body"><span class="kc-tag kc-tag--olive">つくる</span><h3 class="kc-heading">サブロク板1枚でつくる、壁付けの飾り棚</h3><p class="kc-small">近日公開</p></div>
+      </article>
+    </div>
+    <!-- kc:shop:home -->
+    <aside class="kc-ad" aria-label="広告">
+      <span class="kc-ad__label">広告</span>
+      <a class="kc-ad__house" href="menu.html"><span><b>何をつくるか迷ったら</b><br><span class="kc-small">DIY・家具の設計図メニューから選べます</span></span><span class="kc-btn kc-btn--sm">見てみる →</span></a>
+    </aside>
+    <!-- /kc:shop -->
+  </section>
 
-    function switchPage(pageStr) {
-        if (pageStr === 'home') {
-            pageHome.classList.add('active');
-            pageHome.classList.remove('hidden');
-            pageTool.classList.remove('active');
-            pageTool.classList.add('hidden');
-            navHome.classList.add('active');
-            navTool.classList.remove('active');
-        } else {
-            pageTool.classList.add('active');
-            pageTool.classList.remove('hidden');
-            pageHome.classList.remove('active');
-            pageHome.classList.add('hidden');
-            navTool.classList.add('active');
-            navHome.classList.remove('active');
-        }
-        window.scrollTo(0,0);
-    }
+  <!-- 最後のひと押し -->
+  <section class="kc-container" style="padding-bottom: 96px">
+    <div class="cta">
+      <div style="max-width: 560px">
+        <p class="kc-label">Start with one sheet</p>
+        <h2 class="kc-display" style="margin-top: 16px">まずは、1枚の板から。</h2>
+        <p style="margin-top: 16px; font-size: 16px">寸法を入れるだけで、ムダの少ない切り方がわかります。</p>
+      </div>
+      <a class="kc-btn kc-btn--on-dark kc-btn--lg" href="tool.html">板取り図をつくる →</a>
+      <svg class="cta__deco" aria-hidden="true" width="360" height="220" viewBox="0 0 360 220"><g fill="none" stroke="#f3eddf" stroke-width="3"><rect x="2" y="2" width="356" height="216"/><line x1="176" y1="2" x2="176" y2="218"/><line x1="2" y1="140" x2="176" y2="140"/><line x1="176" y1="80" x2="358" y2="80"/><line x1="290" y1="80" x2="290" y2="218"/></g></svg>
+    </div>
+  </section>
 
-    navHome.addEventListener('click', (e) => { e.preventDefault(); switchPage('home'); });
-    navTool.addEventListener('click', (e) => { e.preventDefault(); switchPage('tool'); });
-    btnStartTool.addEventListener('click', () => switchPage('tool'));
+  <!-- このサイトについて -->
+  <section class="kc-container" id="about" style="padding-bottom: 104px" aria-labelledby="h-about">
+    <div class="about">
+      <p class="kc-label kc-muted">About</p>
+      <h2 id="h-about" class="kc-display" style="margin-top: 12px">このサイトについて</h2>
+      <p class="kc-lead" style="margin-top: 20px">暮らしクラフトは、DIYで家具や棚をつくる人のための、板取りツールと読みもののサイトです。</p>
+      <p>ホームセンターで板を買う前に、どの大きさの板を何枚買えばいいか、どう切ればムダが少ないかを確かめられるようにしました。板取りツールは無料で、登録も要りません。入力した内容は、お使いの端末のブラウザの中だけに保存されます。</p>
+    </div>
+  </section>
+</main>
 
-    // Dynamic Pieces Logic
-    const piecesContainer = document.getElementById('pieces-container');
-    const addPieceBtn = document.getElementById('add-piece-btn');
+<footer class="kc-footer">
+  <div class="kc-container kc-footer__inner">
+    <a class="kc-logo" href="index.html" style="color: var(--on-dark)">
+      <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><g fill="currentColor"><path d="M32 30 C 22 30 15 24 12 13 C 24 13 31 19 32 30 Z"/><path d="M32 25 C 41 24 48 18 51 8 C 40 8 33 14 32 25 Z"/></g><g stroke="currentColor" stroke-width="3" fill="none"><line x1="32" y1="38" x2="32" y2="24"/><rect x="6" y="38" width="52" height="11"/><line x1="6" y1="57" x2="58" y2="57"/><line x1="6" y1="53" x2="6" y2="61"/><line x1="58" y1="53" x2="58" y2="61"/></g></svg>
+      <span class="kc-logo__name"><span class="kc-logo__ja">暮らしクラフト</span><span class="kc-small" style="color: var(--on-dark-muted); margin-top: 4px">工房の設計図に、木と植物の温かさを。</span></span>
+    </a>
+    <nav class="kc-footer__nav" aria-label="フッター"><a href="tool.html">板取りツール</a><a href="menu.html">DIYメニュー</a><a href="#notes">読みもの</a><a href="#about">このサイトについて</a><a href="ads.html">広告について</a></nav>
+  </div>
+  <div class="kc-container kc-footer__copy">© 2026 Kurashi Craft</div>
+</footer>
 
-    addPieceBtn.addEventListener('click', () => {
-        const row = document.createElement('div');
-        row.className = 'piece-row';
-        row.innerHTML = `
-            <input type="text" class="piece-name" placeholder="例: 棚板">
-            <input type="number" class="piece-length" placeholder="長さ" required min="1">
-            <input type="number" class="piece-width" placeholder="幅" required min="1">
-            <input type="number" class="piece-qty" value="1" required min="1">
-            <button type="button" class="del-piece-btn" title="削除">×</button>
-        `;
-        piecesContainer.appendChild(row);
-        row.querySelector('.piece-length').focus();
-    });
-
-    piecesContainer.addEventListener('click', (e) => {
-        if (e.target.classList.contains('del-piece-btn')) {
-            const rows = piecesContainer.querySelectorAll('.piece-row');
-            if (rows.length > 1) {
-                e.target.closest('.piece-row').remove();
-            } else {
-                alert('最低1つの部品は必要です。');
-            }
-        }
-    });
-
-    form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        errorContainer.classList.add('hidden');
-        resultsContainer.classList.add('hidden');
-        
-        try {
-            calculateAndRender();
-        } catch (err) {
-            errorMessage.textContent = err.message;
-            errorContainer.classList.remove('hidden');
-            window.scrollTo({ top: errorContainer.offsetTop - 20, behavior: 'smooth' });
-        }
-    });
-
-    resetBtn.addEventListener('click', () => {
-        form.reset();
-        resultsContainer.classList.add('hidden');
-        errorContainer.classList.add('hidden');
-        
-        // Reset dynamic rows
-        piecesContainer.innerHTML = '';
-        const defaultRow1 = document.createElement('div');
-        defaultRow1.className = 'piece-row';
-        defaultRow1.innerHTML = `
-            <input type="text" class="piece-name" placeholder="例: 天板" value="天板">
-            <input type="number" class="piece-length" value="1200" required min="1">
-            <input type="number" class="piece-width" value="600" required min="1">
-            <input type="number" class="piece-qty" value="1" required min="1">
-            <button type="button" class="del-piece-btn" title="削除">×</button>
-        `;
-        const defaultRow2 = document.createElement('div');
-        defaultRow2.className = 'piece-row';
-        defaultRow2.innerHTML = `
-            <input type="text" class="piece-name" placeholder="例: 棚板" value="棚板">
-            <input type="number" class="piece-length" value="600" required min="1">
-            <input type="number" class="piece-width" value="300" required min="1">
-            <input type="number" class="piece-qty" value="4" required min="1">
-            <button type="button" class="del-piece-btn" title="削除">×</button>
-        `;
-        piecesContainer.appendChild(defaultRow1);
-        piecesContainer.appendChild(defaultRow2);
-    });
-
-    function calculateAndRender() {
-        // Materials Info
-        const matL = parseFloat(document.getElementById('mat-length').value);
-        const matW = parseFloat(document.getElementById('mat-width').value);
-        const kerf = parseFloat(document.getElementById('cut-kerf').value);
-        
-        // Pieces Gathering
-        const pieceRows = document.querySelectorAll('.piece-row');
-        const piecesGrouped = [];
-        let cutItems = [];
-
-        pieceRows.forEach((row, index) => {
-            const nameInput = row.querySelector('.piece-name').value.trim();
-            const lengthInput = parseFloat(row.querySelector('.piece-length').value);
-            const widthInput = parseFloat(row.querySelector('.piece-width').value);
-            const qtyInput = parseInt(row.querySelector('.piece-qty').value, 10);
-
-            if (isNaN(lengthInput) || lengthInput <= 0 || isNaN(widthInput) || widthInput <= 0 || isNaN(qtyInput) || qtyInput <= 0) {
-                return;
-            }
-
-            // Validating if a single piece exceeds material constraints even after rotation
-            const minMatEdge = Math.min(matL, matW);
-            const maxMatEdge = Math.max(matL, matW);
-            const minPieceEdge = Math.min(lengthInput, widthInput);
-            const maxPieceEdge = Math.max(lengthInput, widthInput);
-            
-            if (minPieceEdge > minMatEdge || maxPieceEdge > maxMatEdge) {
-                throw new Error(`部品「${nameInput || `部品 ${index + 1}`}」サイズ(${lengthInput}x${widthInput}) が1枚板のサイズ(${matL}x${matW})を超えているため配置できません。`);
-            }
-
-            const finalName = nameInput || `部品 ${index + 1}`;
-            piecesGrouped.push({ name: finalName, length: lengthInput, width: widthInput, qty: qtyInput });
-
-            for (let i = 0; i < qtyInput; i++) {
-                // To keep dimensions consistent in sorting, ensure length is the longest edge initially 
-                // However, they will be freely rotated during packing to fit.
-                cutItems.push({ name: finalName, l: lengthInput, w: widthInput, area: lengthInput * widthInput });
-            }
-        });
-
-        if (cutItems.length === 0) {
-            throw new Error("有効な寸法の部品が入力されていません。");
-        }
-
-        // Guillotine 2D Bin Packing Heuristic
-        // Sort pieces descending by Area to pack largest first
-        cutItems.sort((a, b) => b.area - a.area);
-
-        let bins = []; 
-        let currentPiecesPacked = 0;
-        let totalPiecesToPack = cutItems.length;
-        let failSafeCounter = 0;
-
-        // Try to pack all pieces. If we run out of space on current bins, add a new bin.
-        while (currentPiecesPacked < totalPiecesToPack && failSafeCounter < 1000) {
-            failSafeCounter++;
-            let packedInExistingBin = false;
-
-            for (let b = 0; b < bins.length; b++) {
-                let bin = bins[b];
-                
-                // Try packing all unpacked items in this bin first
-                for (let i = 0; i < cutItems.length; i++) {
-                    let item = cutItems[i];
-                    if (item.packed) continue;
-                    
-                    if (packGuillotine(bin, item, kerf)) {
-                        packedInExistingBin = true;
-                        currentPiecesPacked++;
-                        break; // Packed an item, start from beginning to re-evaluate best fits or just continue?
-                        // Restarting ensures we aggressively fill this space
-                    }
-                }
-                if (packedInExistingBin) break; 
-            }
-
-            // If we couldn't pack any piece into existing bins, we need a new bin
-            if (!packedInExistingBin) {
-                bins.push({
-                    number: bins.length + 1,
-                    w: matW,
-                    l: matL,
-                    freeSpaces: [{x: 0, y: 0, w: matW, l: matL}],
-                    usedSpaces: [],
-                    items: []
-                });
-            }
-        }
-        
-        if (currentPiecesPacked < totalPiecesToPack) {
-            throw new Error("システムエラー: 無限ループを検知したため、パックを中断しました。");
-        }
-
-        renderCutList(piecesGrouped);
-        renderDiagram(bins, matL, matW);
-        renderStats(bins, cutItems, matL, matW, kerf);
-        
-        resultsContainer.classList.remove('hidden');
-        setTimeout(() => {
-            resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 50);
-    }
-
-    // Attempt to pack an item into a bin using MINIMUM AREA FIT + GUILLOTINE SPLIT
-    function packGuillotine(bin, item, kerf) {
-        let bestSpaceIndex = -1;
-        let bestScore = Infinity;
-        let fitNode = null;
-
-        for (let i = 0; i < bin.freeSpaces.length; i++) {
-            let space = bin.freeSpaces[i];
-            
-            // Allow Rotation
-            let canFitNormal = (item.w <= space.w && item.l <= space.l);
-            let canFitRotated = (item.l <= space.w && item.w <= space.l);
-            
-            if (canFitNormal) {
-                let score = (space.w * space.l) - (item.w * item.l); // Min Area Fit Heuristic
-                if (score < bestScore) {
-                    bestScore = score;
-                    bestSpaceIndex = i;
-                    fitNode = {x: space.x, y: space.y, w: item.w, l: item.l, rotated: false};
-                }
-            }
-            if (canFitRotated) {
-                let score = (space.w * space.l) - (item.w * item.l);
-                if (score < bestScore) {
-                    bestScore = score;
-                    bestSpaceIndex = i;
-                    fitNode = {x: space.x, y: space.y, w: item.l, l: item.w, rotated: true};
-                }
-            }
-        }
-
-        if (bestSpaceIndex !== -1) {
-            let spaceToSplit = bin.freeSpaces[bestSpaceIndex];
-            
-            // Mark item packed
-            item.packed = true;
-            item.node = fitNode;
-            bin.items.push(item);
-
-            // SPLIT ALGORITHM (Maximize Area)
-            let rightMaxAreaW = spaceToSplit.w - fitNode.w;
-            let bottomMaxAreaL = spaceToSplit.l - fitNode.l;
-
-            // Option 1: Split Horizontally (Right node goes all the way down)
-            let rightOp1 = { x: fitNode.x + fitNode.w, y: spaceToSplit.y, w: rightMaxAreaW, l: spaceToSplit.l };
-            let bottomOp1 = { x: spaceToSplit.x, y: fitNode.y + fitNode.l, w: fitNode.w, l: bottomMaxAreaL };
-
-            // Option 2: Split Vertically (Bottom node goes all the way right)
-            let rightOp2 = { x: fitNode.x + fitNode.w, y: fitNode.y, w: rightMaxAreaW, l: fitNode.l };
-            let bottomOp2 = { x: spaceToSplit.x, y: fitNode.y + fitNode.l, w: spaceToSplit.w, l: bottomMaxAreaL };
-
-            let maxArea1 = Math.max(rightOp1.w * rightOp1.l, bottomOp1.w * bottomOp1.l);
-            let maxArea2 = Math.max(rightOp2.w * rightOp2.l, bottomOp2.w * bottomOp2.l);
-
-            let rightNode, bottomNode;
-            
-            if (maxArea1 >= maxArea2) {
-                rightNode = rightOp1;
-                bottomNode = bottomOp1;
-            } else {
-                rightNode = rightOp2;
-                bottomNode = bottomOp2;
-            }
-
-            // Kerf subtraction
-            // The node directly touching the item gets kerf cut from its start boundary
-            if (rightNode.w > kerf) {
-                 rightNode.x += kerf;
-                 rightNode.w -= kerf;
-            } else { rightNode.w = 0; }
-            
-            if (bottomNode.l > kerf) {
-                 bottomNode.y += kerf;
-                 bottomNode.l -= kerf;
-            } else { bottomNode.l = 0; }
-
-            // Replace space with new splits
-            bin.freeSpaces.splice(bestSpaceIndex, 1);
-            if (rightNode.w > 0 && rightNode.l > 0) bin.freeSpaces.push(rightNode);
-            if (bottomNode.w > 0 && bottomNode.l > 0) bin.freeSpaces.push(bottomNode);
-            
-            return true;
-        }
-        return false;
-    }
-
-
-    function renderCutList(pieces) {
-        const container = document.getElementById('cut-list');
-        container.innerHTML = '';
-        
-        let totalPieces = 0;
-        pieces.forEach(p => {
-            const div = document.createElement('div');
-            div.className = 'cut-item';
-            div.innerHTML = `
-                <span class="cut-item-name">${p.name}</span>
-                <span class="cut-item-dim">${p.length}x${p.width}mm : ${p.qty}枚</span>
-            `;
-            container.appendChild(div);
-            totalPieces += p.qty;
-        });
-
-        // Add header text count
-        container.parentElement.querySelector('h2').innerHTML = `<span class="icon">📋</span> 計算対象パーツ (<small>合計: ${totalPieces}枚</small>)`;
-    }
-
-    function renderDiagram(bins, matL, matW) {
-        const container = document.getElementById('layout-diagram');
-        container.innerHTML = '';
-        
-        bins.forEach((bin) => {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'board-container';
-            
-            const title = document.createElement('div');
-            title.className = 'board-title';
-            // Calc used area %
-            let usedArea = bin.items.reduce((acc, curr) => acc + (curr.w * curr.l), 0);
-            let utilizePct = ((usedArea / (matW * matL)) * 100).toFixed(1);
-            title.innerHTML = `<span>材料 ${bin.number} (${matL}x${matW}mm)</span><span>利用率: ${utilizePct}%</span>`;
-            
-            const visual = document.createElement('div');
-            visual.className = 'board-2d-canvas';
-            
-            // Set arbitrary aspect ratio size based on mat dimensions.
-            // Width will be 100% of container.
-            // Padding-top trick for aspect ratio: (height/width) * 100%
-            // Canvas orientation: To fit the screen nicely, the longest dimension should probably be horizontal.
-            // We'll treat matL as X axis and matW as Y axis.
-            let ratio = (matW / matL) * 100;
-            visual.style.paddingTop = `${ratio}%`;
-            
-            bin.items.forEach((item) => {
-                const node = item.node;
-                const pieceDiv = document.createElement('div');
-                pieceDiv.className = 'board-2d-piece';
-                
-                // Percentages for absolute positioning
-                pieceDiv.style.left = `${(node.y / matL) * 100}%`; 
-                pieceDiv.style.top = `${(node.x / matW) * 100}%`;
-                pieceDiv.style.width = `${(node.l / matL) * 100}%`;
-                pieceDiv.style.height = `${(node.w / matW) * 100}%`;
-                
-                let checkScale = Math.min((node.l / matL), (node.w / matW));
-                if (checkScale < 0.08) {
-                    pieceDiv.classList.add('very-small');
-                }
-
-                pieceDiv.title = `${item.name}: ${node.rotated ? item.w : item.l}x${node.rotated ? item.l : item.w}mm`;
-                pieceDiv.innerHTML = `
-                    <span class="name">${item.name}</span>
-                    <span class="dim">${node.rotated ? item.w : item.l}x${node.rotated ? item.l : item.w}</span>
-                `;
-                visual.appendChild(pieceDiv);
-            });
-            
-            wrapper.appendChild(title);
-            wrapper.appendChild(visual);
-            container.appendChild(wrapper);
-        });
-    }
-
-    function renderStats(bins, cutItems, matL, matW, kerf) {
-        const container = document.getElementById('stats-grid');
-        
-        const totalMatArea = bins.length * (matL * matW);
-        const totalUsedArea = cutItems.reduce((acc, curr) => acc + curr.area, 0);
-        
-        let lossRate = (((totalMatArea - totalUsedArea) / totalMatArea) * 100).toFixed(1);
-        
-        container.innerHTML = `
-            <div class="stat-card">
-                <div class="stat-value">${bins.length}<span style="font-size:1.2rem;font-weight:normal;">枚</span></div>
-                <div class="stat-label">必要な1枚板の数</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value">${(totalMatArea/1000000).toFixed(2)}<span style="font-size:1.2rem;font-weight:normal;">㎡</span></div>
-                <div class="stat-label">購入総面積</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value">${lossRate}<span style="font-size:1.2rem;font-weight:normal;">%</span></div>
-                <div class="stat-label">面積ロス率 (余り+切り代)</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value">${cutItems.length}<span style="font-size:1.2rem;font-weight:normal;">個</span></div>
-                <div class="stat-label">切り出す総部品数</div>
-            </div>
-        `;
-    }
-});
-    </script>
+<script src="assets/js/home.js" defer></script>
 </body>
 </html>
-

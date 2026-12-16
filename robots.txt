@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /styleguide.html
+Disallow: /tests/
+Disallow: /tools/
+
+Sitemap: https://kurashi-craft.com/sitemap.xml

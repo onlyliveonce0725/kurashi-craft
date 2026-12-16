@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { loadNotes, renderNotesIndex, renderNote, homeNotes, photoList } from './notes.mjs';
 
 // 板取りの計算は、ツール（ブラウザ）と同じファイルを使う
 const require = createRequire(import.meta.url);
@@ -132,7 +133,7 @@ export function header({ active, base = '' }) {
     <nav class="kc-nav" aria-label="メイン">
       <a href="${base}tool.html"${cur('tool')}>板取りツール</a>
       <a href="${base}menu.html"${cur('menu')}>DIYメニュー</a>
-      <a href="${base}index.html#notes">読みもの</a>
+      <a href="${base}notes/"${cur('notes')}>読みもの</a>
       <a href="${base}index.html#about">このサイトについて</a>
     </nav>
     <a class="kc-btn kc-btn--primary kc-btn--sm kc-header__cta" href="${base}tool.html">板取り図をつくる</a>
@@ -147,7 +148,7 @@ export function footer({ base = '' }) {
       ${LOGO_MONO}
       <span class="kc-logo__name"><span class="kc-logo__ja">暮らしクラフト</span><span class="kc-small" style="color: var(--on-dark-muted); margin-top: 4px">工房の設計図に、木と植物の温かさを。</span></span>
     </a>
-    <nav class="kc-footer__nav" aria-label="フッター"><a href="${base}tool.html">板取りツール</a><a href="${base}menu.html">DIYメニュー</a><a href="${base}index.html#notes">読みもの</a><a href="${base}index.html#about">このサイトについて</a><a href="${base}ads.html">広告について</a></nav>
+    <nav class="kc-footer__nav" aria-label="フッター"><a href="${base}tool.html">板取りツール</a><a href="${base}menu.html">DIYメニュー</a><a href="${base}notes/">読みもの</a><a href="${base}index.html#about">このサイトについて</a><a href="${base}ads.html">広告について</a></nav>
   </div>
   <div class="kc-container kc-footer__copy">© 2026 Kurashi Craft</div>
 </footer>`;
@@ -388,6 +389,13 @@ export function shopBlock({ title, lead, items = [], byId, base = '', house }) {
 
 // 手書きのページ（トップ・ツール）の広告枠を、印と印のあいだだけ書き換える
 //   <!-- kc:shop:home --> … <!-- /kc:shop -->
+// 手書きのページの一部を、印と印のあいだだけ書き換える（<!-- kc:<name> --> … <!-- /kc:<name> -->）
+export function injectBlock(html, name, block) {
+  const re = new RegExp(`(<!-- kc:${name} -->)[\\s\\S]*?(<!-- /kc:${name} -->)`);
+  if (!re.test(html)) throw new Error(`書き換えの印（kc:${name}）が見つかりません`);
+  return html.replace(re, `$1\n    ${block}\n    $2`);
+}
+
 export function injectShop(html, slot, block) {
   const re = new RegExp(`(<!-- kc:shop:${slot} -->)[\\s\\S]*?(<!-- /kc:shop -->)`);
   if (!re.test(html)) throw new Error(`広告枠の印（kc:shop:${slot}）が見つかりません`);
@@ -847,6 +855,8 @@ export function build(root = ROOT) {
   const { plans, errors } = loadPlans(root);
   const shopData = loadShop(root, plans);
   errors.push(...shopData.errors);
+  const { notes, errors: noteErrors } = loadNotes(root);
+  errors.push(...noteErrors);
   if (errors.length) return { ok: false, errors, written: [], warnings: [] };
   const { shop, active: byId } = shopData;
   writeFileSync(join(root, 'menu.html'), renderMenu(plans));
@@ -854,14 +864,27 @@ export function build(root = ROOT) {
   // トップとツールの広告枠（手書きのページは、印のあいだだけ書き換える）
   for (const [file, slot] of [['index.html', 'home'], ['tool.html', 'tool']]) {
     const s = (shop.slots && shop.slots[slot]) || {};
-    const html = readFileSync(join(root, file), 'utf8');
-    writeFileSync(join(root, file), injectShop(html, slot, shopBlock({ ...s, byId, base: '' })));
+    let html = readFileSync(join(root, file), 'utf8');
+    html = injectShop(html, slot, shopBlock({ ...s, byId, base: '' }));
+    if (file === 'index.html') html = injectBlock(html, 'notes', homeNotes(notes));
+    writeFileSync(join(root, file), html);
     written.push(file);
   }
+  // 読みもの：一覧、記事ページ、写真の撮影リスト
+  const published = notes.filter((n) => n.status === 'published');
+  mkdirSync(join(root, 'notes'), { recursive: true });
+  writeFileSync(join(root, 'notes', 'index.html'), renderNotesIndex(notes, { head, header, footer }));
+  written.push('notes/index.html');
+  for (const n of published) {
+    mkdirSync(join(root, 'notes', n.slug), { recursive: true });
+    writeFileSync(join(root, 'notes', n.slug, 'index.html'), renderNote(n, notes, { head, header, footer, root }));
+    written.push(`notes/${n.slug}/index.html`);
+  }
+  writeFileSync(join(root, 'data', 'photo-shotlist.md'), photoList(notes, root));
   writeFileSync(join(root, 'ads.html'), renderAds(shop));
   written.push('ads.html');
   // 公開用の小さなファイル：検索エンジン向けの一覧、404ページ、GitHub Pages の設定
-  const pages = ['', 'tool.html', 'menu.html', ...plans.filter((p) => p.status === 'published').map((p) => `plans/${p.id}/`), 'ads.html'];
+  const pages = ['', 'tool.html', 'menu.html', ...plans.filter((p) => p.status === 'published').map((p) => `plans/${p.id}/`), 'notes/', ...published.map((n) => `notes/${n.slug}/`), 'ads.html'];
   writeFileSync(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((u) => `  <url><loc>https://kurashi-craft.com/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(root, 'robots.txt'), 'User-agent: *\nDisallow: /styleguide.html\nDisallow: /tests/\nDisallow: /tools/\n\nSitemap: https://kurashi-craft.com/sitemap.xml\n');
   writeFileSync(join(root, '404.html'), render404());

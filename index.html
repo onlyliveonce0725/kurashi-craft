@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,500&family=Shippori+Mincho+B1:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/notes.css">
 <style>
   /* トップページだけの並べ方 */
   /* パソコン：左に見出しと説明、右にイラスト。スマホ：見出し → イラスト → 説明とボタン */
@@ -65,6 +66,7 @@
   .sample__stats { flex: 1 1 260px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
 
   .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; align-items: start; }
+  .notes__more { margin-top: 72px; text-align: center; }
   .notes .kc-card:nth-child(2) { margin-top: 40px; }
 
   .cta { position: relative; background: var(--burgundy); color: var(--paper-raised); border: var(--line-w) solid var(--ink); box-shadow: 12px 12px 0 var(--ink); padding: 64px 56px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center; justify-content: space-between; overflow: hidden; }
@@ -79,6 +81,7 @@
     .hero__lead { margin-top: 0; }
     .steps, .notes { grid-template-columns: 1fr; max-width: 520px; }
     .step:nth-child(n), .notes .kc-card:nth-child(n) { margin-top: 0; }
+    .notes__more { margin-top: 36px; }
   }
   @media (max-width: 640px) {
     .hero { padding-top: 36px; padding-bottom: 72px; gap: 48px; }
@@ -354,22 +357,30 @@
   <section class="kc-container kc-section" id="notes" aria-labelledby="h-notes">
     <div class="kc-section-head" style="justify-content: space-between">
       <div class="kc-section-head__title"><span class="kc-label">Notes</span><h2 id="h-notes" class="kc-display">読みもの</h2></div>
-      <span class="kc-tag">近日公開</span>
     </div>
+    <!-- kc:notes -->
     <div class="notes">
-      <article class="kc-card">
-        <img class="kc-card__media" src="assets/img/illust/art1.svg" alt="ラワン、シナ、OSBの3種類の合板の断面のイラスト" width="400" height="300" loading="lazy">
-        <div class="kc-card__body"><span class="kc-tag kc-tag--sky">材料</span><h3 class="kc-heading">ラワン、シナ、OSB。合板の選び方</h3><p class="kc-small">近日公開</p></div>
-      </article>
-      <article class="kc-card">
-        <img class="kc-card__media" src="assets/img/illust/art2.svg" alt="丸ノコの刃と、板に入った3ミリのノコ目のイラスト" width="400" height="300" loading="lazy">
-        <div class="kc-card__body"><span class="kc-tag kc-tag--apple">道具</span><h3 class="kc-heading">ノコ目は何ミリ？ 刃厚の測り方</h3><p class="kc-small">近日公開</p></div>
-      </article>
-      <article class="kc-card">
-        <img class="kc-card__media" src="assets/img/illust/art3.svg" alt="本と観葉植物を飾った2段の壁付け棚のイラスト" width="400" height="300" loading="lazy">
-        <div class="kc-card__body"><span class="kc-tag kc-tag--olive">つくる</span><h3 class="kc-heading">サブロク板1枚でつくる、壁付けの飾り棚</h3><p class="kc-small">近日公開</p></div>
-      </article>
+      <a class="kc-card kc-card--link note-card" href="notes/plywood-types/">
+      <img class="kc-card__media" src="assets/img/notes/plywood-types.svg" alt="ラワン合板、シナ合板、OSBの表面の違いを描いた3つの見本" width="720" height="400" loading="lazy">
+      <div class="kc-card__body"><div class="note-card__meta"><span class="kc-tag kc-tag--wood">木と材料</span><span class="note-depth" title="深さ：はじめて"><span class="note-depth__bars" aria-hidden="true"><i class="on"></i><i></i><i></i></span>はじめて</span></div>
+        <h3 class="kc-heading note-card__title">ラワン、シナ、OSB。合板の選び方</h3>
+        <p class="kc-small">ホームセンターの合板売り場でよく見る3種類を、見た目・値段・塗ったとき・向く家具で比べてみました。迷ったら「見せる面かどうか」で決めれば大丈夫。</p>
+        <p class="note-card__tags"><span>#合板</span><span>#材料選び</span></p></div></a>
+      <a class="kc-card kc-card--link note-card" href="notes/board-sizes/">
+      <img class="kc-card__media" src="assets/img/notes/board-sizes.svg" alt="サブロク、サンパチ、シハチ、コンパネの4つの板と身長170cmの人を同じ縮尺で並べた図" width="720" height="400" loading="lazy">
+      <div class="kc-card__body"><div class="note-card__meta"><span class="kc-tag kc-tag--wood">木と材料</span><span class="note-depth" title="深さ：はじめて"><span class="note-depth__bars" aria-hidden="true"><i class="on"></i><i></i><i></i></span>はじめて</span></div>
+        <h3 class="kc-heading note-card__title">サブロク、シハチ、コンパネ。板の大きさの呼び名</h3>
+        <p class="kc-small">「サブロクを1枚」と言われても、大きさがピンとこない？実はこれらの呼び名の由来は、昔の長さの単位「尺」。この記事では、実際のサイズと、大きな板を持ち帰るときの注意点をまとめました。</p>
+        <p class="note-card__tags"><span>#合板</span><span>#規格</span></p></div></a>
+      <a class="kc-card kc-card--link note-card" href="notes/two-by-four/">
+      <img class="kc-card__media" src="assets/img/notes/twobyfour-section.svg" alt="2×4材の断面。名前の2インチ×4インチの枠の中に、実際の38×89mmの断面が収まっている図" width="720" height="400" loading="lazy">
+      <div class="kc-card__body"><div class="note-card__meta"><span class="kc-tag kc-tag--wood">木と材料</span><span class="note-depth" title="深さ：はじめて"><span class="note-depth__bars" aria-hidden="true"><i class="on"></i><i></i><i></i></span>はじめて</span></div>
+        <h3 class="kc-heading note-card__title">ツーバイ材の「2×4」は、2インチ×4インチじゃない</h3>
+        <p class="kc-small">2×4材を測ると38×89mm。名前どおりの大きさでないことを知っていましたか？この記事では名前の由来からツーバイ材を使う際のよくある失敗例、そしておすすめの使い方を紹介します。</p>
+        <p class="note-card__tags"><span>#ツーバイ材</span><span>#規格</span><span>#賃貸OK</span></p></div></a>
     </div>
+    <p class="notes__more"><a class="kc-btn" href="notes/">読みものをすべて見る →</a></p>
+    <!-- /kc:notes -->
     <!-- kc:shop:home -->
     <aside class="kc-ad" aria-label="広告">
       <span class="kc-ad__label">広告</span>

@@ -23,6 +23,20 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <style>
   /* ツールのページだけの並べ方 */
+  /* 使い方とよくある質問 */
+  .tool-guide { padding: 96px 0 104px; }
+  .tool-guide__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px 64px; }
+  .tool-guide .kc-heading { font-size: 20px; margin: 0 0 16px; }
+  .tool-guide__steps { margin: 0 0 20px; padding-left: 1.4em; display: grid; gap: 14px; line-height: 1.9; }
+  .tool-guide a { color: var(--burgundy); font-weight: 700; }
+  .tool-faq details { border-top: var(--line-w) solid var(--ink); padding: 14px 0; }
+  .tool-faq details:last-child { border-bottom: var(--line-w) solid var(--ink); }
+  .tool-faq summary { cursor: pointer; font-weight: 800; font-size: 16px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .tool-faq summary::-webkit-details-marker { display: none; }
+  .tool-faq summary::after { content: "+"; font-family: var(--font-mono); color: var(--burgundy); }
+  .tool-faq details[open] summary::after { content: "−"; }
+  .tool-faq details p { margin: 10px 0 0; line-height: 1.95; font-size: 15px; }
+  @media (max-width: 900px) { .tool-guide__grid { grid-template-columns: 1fr; } .tool-guide { padding: 64px 0 80px; } }
   .tool-intro { padding: var(--space-12) 0 var(--space-8); }
   .tool-intro .kc-lead { max-width: 640px; margin-top: var(--space-4); }
   .tool-card { background: var(--paper-raised); border: var(--line-w) solid var(--ink); box-shadow: var(--shadow); padding: 28px 32px 32px; margin-bottom: var(--space-8); }
@@ -200,6 +214,53 @@
       <a class="kc-ad__house" href="menu.html"><span><b>何をつくるか迷ったら</b><br><span class="kc-small">DIY・家具の設計図メニューから選べます</span></span><span class="kc-btn kc-btn--sm">見てみる →</span></a>
     </aside>
     <!-- /kc:shop -->
+    <section class="tool-guide kc-no-print" id="guide" aria-labelledby="h-guide">
+      <div class="kc-section-head">
+        <div class="kc-section-head__title"><span class="kc-label">Guide</span><h2 id="h-guide" class="kc-display">使い方と、よくある質問</h2></div>
+        <p class="kc-section-head__lead">板取り図をはじめてつくる人へ。<br>計算のしくみと、入力のコツです。</p>
+      </div>
+
+      <div class="tool-guide__grid">
+        <div>
+          <h3 class="kc-heading">使い方は3ステップ</h3>
+          <ol class="tool-guide__steps">
+            <li><b>原板を選ぶ。</b>サブロク・シハチ・コンパネなどの合板か、1×4・2×4などのツーバイ材を選びます。それ以外の大きさは「自由に入力」で入れられます。</li>
+            <li><b>部材を書き出す。</b>つくりたい家具の部品を、長さ・幅・枚数で1行ずつ入れます。名前（天板、側板など）をつけておくと、図で見分けやすくなります。</li>
+            <li><b>「計算する」を押す。</b>必要な板の枚数、板の上の並べ方（板取り図）、残る部分がわかります。A4で印刷して、お店に持っていけます。</li>
+          </ol>
+          <p class="kc-small">設計図からそのまま計算したいときは、<a href="menu.html">DIY・家具の設計図メニュー</a>の作品ページから、部材表を読み込めます。</p>
+        </div>
+
+        <div class="tool-faq">
+          <h3 class="kc-heading">よくある質問</h3>
+          <details open>
+            <summary>板取り図（木取り図）とは？</summary>
+            <p>大きな板から、家具に使う部材をどう切り出すかを描いた図です。並べ方を先に決めておくと、買う板の枚数がわかり、切り間違いやムダも減らせます。</p>
+          </details>
+          <details>
+            <summary>ノコ目（刃の厚み）は、何mmにすればいい？</summary>
+            <p>板を切ると、刃の厚みのぶんだけ木がなくなります。このツールでは、部材と部材のあいだにその厚みを空けて並べます。最初は3mmにしてあります。切ってもらうお店の刃の厚みがわかれば、その値に変えてください（0〜20mmまで入れられます）。</p>
+          </details>
+          <details>
+            <summary>どんな切り方で計算している？</summary>
+            <p>板の端から端まで、まっすぐ切っていく切り方だけで並べています。ホームセンターのカットサービスで使う大きなのこぎり（パネルソー）で、そのまま切れる並べ方です。大きい部材から順に、すき間がいちばん少なくなる場所に置いていきます。</p>
+          </details>
+          <details>
+            <summary>「木目の向きをそろえる」とは？</summary>
+            <p>チェックを入れると、部材を90度回して並べることをしなくなります。扉や天板など、見える面の木目の向きをそろえたいときに使います。回せないぶん、板が多く必要になることがあります。</p>
+          </details>
+          <details>
+            <summary>2×4材やコンパネでも計算できる？</summary>
+            <p>できます。合板はサブロク・シハチ・サンパチ・コンパネ・コンパネ細幅、ツーバイ材は1×4・1×6・2×2・2×4と6F〜12Fの長さから選べます。ツーバイ材の実際の寸法は<a href="notes/two-by-four/">こちらの読みもの</a>で紹介しています。</p>
+          </details>
+          <details>
+            <summary>入力した寸法は、どこかに送られる？</summary>
+            <p>送られません。入力はお使いのブラウザの中にだけ保存され、次に開いたときに続きから使えます。「入力をリセット」で消せます。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
   </div>
 </main>
 

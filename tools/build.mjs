@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { loadNotes, renderNotesIndex, renderNote, homeNotes, photoList } from './notes.mjs';
+import { loadNotes, renderNotesIndex, renderNote, homeNotes, photoList, jsonLd, breadcrumb } from './notes.mjs';
 
 // 板取りの計算は、ツール（ブラウザ）と同じファイルを使う
 const require = createRequire(import.meta.url);
@@ -110,7 +110,12 @@ export function head({ title, description, path, base = '' }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
+<link rel="icon" href="${base}favicon.ico" sizes="48x48">
 <link rel="icon" href="${base}assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${base}assets/img/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="${base}apple-touch-icon.png">
+<link rel="manifest" href="${base}site.webmanifest">
+<meta name="theme-color" content="#f3eddf">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="暮らしクラフト">
 <meta property="og:title" content="${esc(title)}">
@@ -179,6 +184,7 @@ export function renderMenu(plans) {
 <html lang="ja">
 <head>
 ${head({ title: 'DIY・家具の設計図メニュー | 暮らしクラフト', description: 'シェルフ、スツール、サイドテーブル。組み立ての設計図と、ホームセンターのカットサービスにそのまま渡せる木取り図をセットで用意しています。', path: 'menu.html' })}
+${jsonLd({ '@context': 'https://schema.org', ...breadcrumb([['トップ', ''], ['DIYメニュー', 'menu.html']]) })}
 <style>
   .menu-intro { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-end; justify-content: space-between; padding: 40px 0 56px; border-bottom: var(--line-w) solid var(--ink); }
   .menu-intro__text { flex: 1 1 520px; min-width: 0; }
@@ -677,6 +683,7 @@ export function renderPlan(p, plans = [], shopData = loadShop(ROOT, plans)) {
 <head>
 ${head({ title: `${p.title}の設計図と木取り図 | 暮らしクラフト`, description: desc, path: `plans/${p.id}/`, base })}
 <link rel="stylesheet" href="${base}assets/css/plan.css">
+${jsonLd({ '@context': 'https://schema.org', ...breadcrumb([['トップ', ''], ['DIYメニュー', 'menu.html'], [p.title, `plans/${p.id}/`]]) })}
 </head>
 <body>
 
@@ -885,7 +892,8 @@ export function build(root = ROOT) {
   written.push('ads.html');
   // 公開用の小さなファイル：検索エンジン向けの一覧、404ページ、GitHub Pages の設定
   const pages = ['', 'tool.html', 'menu.html', ...plans.filter((p) => p.status === 'published').map((p) => `plans/${p.id}/`), 'notes/', ...published.map((n) => `notes/${n.slug}/`), 'ads.html'];
-  writeFileSync(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((u) => `  <url><loc>https://kurashi-craft.com/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+  const lastmod = Object.fromEntries(published.map((n) => [`notes/${n.slug}/`, n.updated || n.date]));
+  writeFileSync(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((u) => `  <url><loc>https://kurashi-craft.com/${u}</loc>${lastmod[u] ? `<lastmod>${lastmod[u]}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(root, 'robots.txt'), 'User-agent: *\nDisallow: /styleguide.html\nDisallow: /tests/\nDisallow: /tools/\n\nSitemap: https://kurashi-craft.com/sitemap.xml\n');
   writeFileSync(join(root, '404.html'), render404());
   writeFileSync(join(root, '.nojekyll'), '');

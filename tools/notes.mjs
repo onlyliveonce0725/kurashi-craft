@@ -156,6 +156,10 @@ export function renderMarkdown(md, { base = '', root = '', slug = 'note' } = {})
 const plain = (md) => md.replace(/\{\{写真[^}]*\}\}|!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[\s|#>*\-]/g, '');
 export const readMinutes = (md) => Math.max(1, Math.round(plain(md).length / 500));
 const ymd = (d) => d.replace(/-/g, '.');
+const SITE = 'https://kurashi-craft.com/';
+// 検索エンジン向けの構造化データ（JSON-LD）。</script> が中に入らないよう < を逃がす
+export const jsonLd = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+export const breadcrumb = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })) });
 
 // ---------------- 部品 ----------------
 function depthMark(d) {
@@ -194,6 +198,7 @@ export function renderNotesIndex(notes, { head, header, footer }) {
 <html lang="ja">
 <head>
 ${head({ title: '読みもの | 暮らしクラフト', description: '木と材料、道具、つくるコツ。DIYと家具づくりの「なるほど」を、図と写真で読みやすくまとめています。', path: 'notes/', base })}
+${jsonLd({ '@context': 'https://schema.org', ...breadcrumb([['トップ', ''], ['読みもの', 'notes/']]) })}
 <link rel="stylesheet" href="${base}assets/css/notes.css">
 </head>
 <body>
@@ -278,6 +283,12 @@ export function renderNote(n, notes, { head, header, footer, root }) {
 <head>
 ${head({ title: `${n.title} | 暮らしクラフト`, description: n.summary, path: `notes/${n.slug}/`, base })}
 <meta property="og:type" content="article">
+<meta property="article:published_time" content="${esc(n.date)}">
+${jsonLd({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Article', headline: n.title, description: n.summary, datePublished: n.date, dateModified: n.updated || n.date, inLanguage: 'ja',
+      mainEntityOfPage: SITE + `notes/${n.slug}/`, articleSection: n.category, keywords: n.tags.join(', '),
+      author: { '@type': 'Organization', name: '暮らしクラフト', url: SITE }, publisher: { '@id': SITE + '#organization' } },
+    breadcrumb([['トップ', ''], ['読みもの', 'notes/'], [n.title, `notes/${n.slug}/`]]) ] })}
 <link rel="stylesheet" href="${base}assets/css/notes.css">
 </head>
 <body>

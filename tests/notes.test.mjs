@@ -106,3 +106,21 @@ test('原稿の書き間違いは、ファイル名つきで知らせる', () =>
   assert.match(all, /Bad_Name\.md：ファイル名は/);
   assert.match(all, /nohead\.md：先頭の ---/);
 });
+
+test('検索結果用：全ページにアイコン、トップにサイト名、記事に Article の情報', () => {
+  const pages = ['index.html', 'tool.html', 'menu.html', 'ads.html', '404.html', 'notes/index.html', 'plans/shelf-3tier/index.html', 'notes/two-by-four/index.html'];
+  for (const f of pages) {
+    const s = readFileSync(join(ROOT, f), 'utf8');
+    assert.match(s, /<link rel="icon" href="[^"]*favicon\.ico" sizes="48x48">/, `${f}：favicon.ico`);
+    assert.match(s, /<link rel="apple-touch-icon" href="[^"]*apple-touch-icon\.png">/, `${f}：apple-touch-icon`);
+    for (const [, b] of s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(b);
+  }
+  for (const f of ['favicon.ico', 'apple-touch-icon.png', 'assets/img/icon-192.png', 'assets/img/icon-512.png', 'site.webmanifest']) assert.ok(existsSync(join(ROOT, f)), f);
+  const top = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  const site = JSON.parse(top.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find((x) => x['@type'] === 'WebSite');
+  assert.equal(site.name, '暮らしクラフト');
+  assert.equal(site.url, 'https://kurashi-craft.com/');
+  assert.match(top, /<meta property="og:site_name" content="暮らしクラフト">/);
+  const art = readFileSync(join(ROOT, 'notes/two-by-four/index.html'), 'utf8');
+  assert.match(art, /"@type":"Article","headline":"ツーバイ材の「2×4」は、2インチ×4インチじゃない"/);
+});
